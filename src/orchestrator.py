@@ -11,7 +11,8 @@ from abc import ABC, abstractmethod
 class SurveyProcessor(ABC):
     # Template method defining the overall process
     def process_survey(self):
-        extracted_data = self.extract_data()
+        file_parameters = self.parse_input_file_parameters()
+        extracted_data = self.extract_data(file_parameters)
         transformed_data = self.transform_data(extracted_data)
         self.preview_documents(transformed_data)
         rendered_documents = self.build_documents(transformed_data)
@@ -35,7 +36,7 @@ class SurveyProcessor(ABC):
         print("Zipping the JSONs")
 
     @abstractmethod
-    def extract_data(self):
+    def extract_data(self, file_parameters):
         """extract & transform data from single input file
         """
 
@@ -56,9 +57,9 @@ class SurveyProcessor(ABC):
 
 # Concrete subclass for procesing farm survey forms
 class FarmProcessor(SurveyProcessor):
-    def extract_data(self):
-        print("Run src.farm_harvester")
-        return "Extracted transcriptions"
+    def extract_data(self, file_parameters):
+        print(f"Run src.farm_harvester using {file_parameters}")
+        return "\tTranscriptions extracted from file"
 
     def transform_data(self, extracted_data):
         print("Run src.farm_harverster.transform_transcriptions_to_farms")
@@ -74,9 +75,9 @@ class FarmProcessor(SurveyProcessor):
 
 # Concrete subclass for map sheet data
 class MapProcessor(SurveyProcessor):
-    def extract_data(self):
-        print("Run src.map_maker")
-        return "Extracted maps"
+    def extract_data(self, file_parameters):
+        print(f"Run src.map_maker using {file_parameters}")
+        return "\tMaps extracted from file"
 
     def transform_data(self, extracted_data):
         print("No transformations of maps")
