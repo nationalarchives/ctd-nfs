@@ -12,7 +12,9 @@ class SurveyProcessor(ABC):
     # Template method defining the overall process
     def process_survey(self):
         extracted_data = self.extract_data()
-        rendered_documents = self.build_documents(extracted_data)
+        transformed_data = self.transform_data(extracted_data)
+        self.preview_documents(transformed_data)
+        rendered_documents = self.build_documents(transformed_data)
         self.write_documents(rendered_documents)
         self.zip_documents()
         self.cache_data(extracted_data)
@@ -34,6 +36,16 @@ class SurveyProcessor(ABC):
         """
 
     @abstractmethod
+    def transform_data(self, extracted_data):
+        """extract & transform data from single input file
+        """
+
+    @abstractmethod
+    def preview_documents(self, transformed_data):
+        """extract & transform data from single input file
+        """
+
+    @abstractmethod
     def build_documents(self, value):
         """retrieve data from cache corresponding to input file and transform into JSONs
         """
@@ -43,6 +55,13 @@ class FarmProcessor(SurveyProcessor):
     def extract_data(self):
         print("Run src.farm_harvester")
         return "Extracted transcriptions"
+
+    def transform_data(self, extracted_data):
+        print("Run src.farm_harverster.transform_transcriptions_to_farms")
+        return "Farms created from transcriptions"
+
+    def preview_documents(self, transformed_data):
+        print("Run src.preview_builder")      
 
     def build_documents(self, value):
         print("Run src.farm_publisher.build_catalogue_documents")
@@ -54,6 +73,13 @@ class MapProcessor(SurveyProcessor):
     def extract_data(self):
         print("Run src.map_maker")
         return "Extracted maps"
+
+    def transform_data(self, extracted_data):
+        print("No transformations of maps")
+        return extracted_data
+
+    def preview_documents(self, transformed_data):
+        print("No preview of maps")      
 
     def build_documents(self, value):
         print("Run src.map_publisher.build_catalogue_documents")
