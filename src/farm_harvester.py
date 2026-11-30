@@ -49,7 +49,7 @@ from src.preview_builder import create_html_preview
 logger = create_logger("src._config", "logging.yaml")
 
 
-def create_proof_file(farms_store: dict, county: str, input_file_name: str, test_mode: bool = False) -> str:
+def create_proof_file(farms_store: dict, county: str, input_file_name: str, test_mode: bool = False) -> Path:
     """_summary_
 
     Arguments:
@@ -82,7 +82,7 @@ def create_proof_file(farms_store: dict, county: str, input_file_name: str, test
     return proof_file_name
 
 
-def process_transcriptions_for_each_farm(farms_store: dict[str, dict[str, HarvestedFarm]]) -> dict[str, dict[str, HarvestedFarm]]:
+def process_transcriptions_for_each_farm(farms_store: dict[str, HarvestedFarm]) -> dict[str, HarvestedFarm]:
     """_summary_
 
     Arguments:
@@ -196,7 +196,7 @@ def transform_row_to_transcription(farm_data_row: dict, row_number: int) -> Tran
         return
 
 
-def transform_row_data_to_farms(csv_data: Iterator[dict], cached_farms: dict, build_version: str) -> dict[str, dict[str, HarvestedFarm]]:
+def transform_row_data_to_farms(csv_data: Iterator[dict], cached_farms: dict, build_version: str) -> dict[str, HarvestedFarm]:
     """_summary_
 
     Arguments:
@@ -305,7 +305,7 @@ def run_pipeline(config: dict) -> None:
             for version_number in county_cache:
                 existing_farms.update(county_cache[version_number])
 
-            initialised_farms: dict = transform_row_data_to_farms(normalised_farm_data, existing_farms, version)
+            initialised_farms: dict[str, HarvestedFarm] = transform_row_data_to_farms(normalised_farm_data, existing_farms, version)
             
 
         if config['process']:

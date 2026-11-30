@@ -17,7 +17,7 @@ logger = create_logger("src._config", "logging.yaml")
 pretty = pprint.PrettyPrinter(indent=4)
 
 
-def write_html_page(context: dict, county: str, previews_file: str) -> None:
+def write_html_page(context: dict, county: str, previews_file: Path) -> None:
     environment = Environment(
         loader=FileSystemLoader("src/_html/"),
         autoescape=select_autoescape(enabled_extensions=('html', 'xml'),
@@ -29,7 +29,7 @@ def write_html_page(context: dict, county: str, previews_file: str) -> None:
         logger.info(f"... wrote {previews_file}")
 
 
-def create_html_preview_context(harvested_farms: Generator[HarvestedFarm], county: str) -> dict:
+def create_html_preview_context(harvested_farms: dict[str, HarvestedFarm], county: str) -> dict:
     """This will build a WYSIWYG preview page of the description portion of the Discovery record for each farm in the county
 
     Arguments:
@@ -39,7 +39,7 @@ def create_html_preview_context(harvested_farms: Generator[HarvestedFarm], count
 
     farms_for_preview = [
         FarmForReview(harvested_farm)
-        for harvested_farm in harvested_farms
+        for harvested_farm in harvested_farms.values()
     ]
 
     descriptions = [
@@ -71,10 +71,10 @@ def create_html_preview_context(harvested_farms: Generator[HarvestedFarm], count
     }
            
             
-def create_html_preview(proof_file: Path, harvested_farms: dict) -> None:
+def create_html_preview(proof_file: Path, harvested_farms: dict[str, HarvestedFarm]) -> None:
     county, _ = proof_file.name.split("_", maxsplit=1)
     
-    context = create_html_preview_context(harvested_farms.values(), county)
+    context = create_html_preview_context(harvested_farms, county)
 
     previews_file_name = f"{proof_file.name.replace('_HarvesterOUT_', '_DiscoveryPreviews_').replace('xlsx', 'html')}"
     write_html_page(context, county, Path(proof_file.parent/ previews_file_name))
