@@ -23,6 +23,7 @@ from src._tools.helpers import (
     load_excel_data,
     read_county_data_from_cache,
 )
+from src._tools.logging_setup import create_logger
 from src.farm_harvester import (
     create_proof_file,
     normalise_csv_data,
@@ -30,6 +31,9 @@ from src.farm_harvester import (
     transform_row_data_to_farms,
 )
 from src.preview_builder import create_html_preview
+
+logger = create_logger("src._config", "logging.yaml")
+
 
 
 @singledispatch
