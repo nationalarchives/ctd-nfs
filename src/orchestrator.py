@@ -62,7 +62,7 @@ class FarmProcessor(SurveyProcessor):
 
     def transform_data(self, extracted_data):
         print("Run src.farm_harverster.transform_transcriptions_to_farms")
-        return "Farms created from transcriptions"
+        return f"{extracted_data} transformed to farms"
 
     def preview_documents(self, transformed_data):
         print("Run src.preview_builder")      
