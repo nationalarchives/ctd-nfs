@@ -43,17 +43,17 @@ def make_document(item, update_scope):
 @make_document.register(HarvestedFarm) 
 def _(item, update_scope):
     farm_for_discovery = FarmForDiscovery(item)
-    print(f"Farm {item.farm_reference} --> Built record {item.id} with {len(item.files)} images")
+    logger.info(f"Farm {item.farm_reference} --> Built record {item.id} with {len(item.files)} images")
     return DiscoveryMAF32(farm_for_discovery, update_scope)
 
 @make_document.register(dict)
 def _(item, update_scope):
-    print(f"Farm {item['Reference']} --> Built record {item.id} with {len(item.files)} images")
+    logger.info(f"Farm {item['Reference']} --> Built record {item.id} with {len(item.files)} images")
     return DiscoveryMAF73(item, update_scope)
 
 
 def build_catalogue_documents(data_for_documents: Generator[HarvestedFarm] |  list[dict], update_scope: str) -> list[dict]:
-    print(" ===== BUILDING DISCOVERY RECORDS ===== ")
+    logger.info(" ===== BUILDING DISCOVERY RECORDS ===== ")
 
     documents = []
     for batch in batched(data_for_documents, 1000):
@@ -61,7 +61,7 @@ def build_catalogue_documents(data_for_documents: Generator[HarvestedFarm] |  li
             discovery_document = make_document(item, update_scope)
             documents.append(discovery_document.to_dict())
         
-        print(" zzzzzzzzzzz 15 SECOND BATCH PAUSE zzzzzzzzzzz")
+        logger.info(" zzzzzzzzzzz 15 SECOND BATCH PAUSE zzzzzzzzzzz")
         sleep(15)
 
     return documents
@@ -75,7 +75,7 @@ class SurveyProcessor(ABC):
     def process_survey(self, input_file) -> None:
         self.file_parameters = self.parse_input_file_parameters(input_file)
         if self.file_parameters['county_code'] not in DB.COUNTY_CODES:
-            print(f"{csv_file.stem} not processed because of invalid county code. County code must be one of:\n\t{', '.join(DB.COUNTY_CODES)}")
+            logger.info(f"{csv_file.stem} not processed because of invalid county code. County code must be one of:\n\t{', '.join(DB.COUNTY_CODES)}")
             return
 
         extracted_data = self.extract_data(input_file)
@@ -131,7 +131,7 @@ class FarmProcessor(SurveyProcessor):
                 yield from raw_csv_data
 
         except csv.Error as csv_error_message:
-            print(f"!!! ERROR in data loading: {csv_error_message}")
+            logger.info(f"!!! ERROR in data loading: {csv_error_message}")
 
     def transform_data(self, extracted_data):
         normalised_farm_data: Iterator[dict] = normalise_csv_data(extracted_data)
@@ -143,13 +143,13 @@ class FarmProcessor(SurveyProcessor):
 
         initialised_farms: dict = transform_row_data_to_farms(normalised_farm_data, existing_farms, self.file_parameters['build_version'])
  
-        print(f"*** PROCESSING TRANSCRIPTIONS for {self.file_parameters['county_code']} ***")
+        logger.info(f"*** PROCESSING TRANSCRIPTIONS for {self.file_parameters['county_code']} ***")
         return process_transcriptions_for_each_farm(initialised_farms)
 
     def preview_documents(self, transformed_data) -> None:
         proof_file = create_proof_file(transformed_data, self.file_parameters['county_code'], csv_file.stem)
 
-        print("*** CREATING HTML PREVIEW ***")
+        logger.info("*** CREATING HTML PREVIEW ***")
         create_html_preview(proof_file, transformed_data)
 
 
@@ -169,7 +169,7 @@ if __name__ == '__main__':
     with open(Path(r"src/run_options.toml"), mode="rb") as fp:
         config = tomllib.load(fp)
 
-    print('\nProcessing forms:')
+    logger.info('\nProcessing forms:')
     farm_processor = FarmProcessor(config['farm_publisher']['update_scope'])
     map_processor = MapProcessor(config['map_publisher']['update_scope'])
 
