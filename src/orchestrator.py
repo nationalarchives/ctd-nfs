@@ -5,10 +5,13 @@
 - transformation of cached data into Discovery-schema JSON
 - rendering of JSONs
 """
+import csv
 from abc import ABC, abstractmethod
+from collections.abc import Generator
 from pathlib import Path
 
 from src._tools.constants import DB, PATH, REGEX
+from src._tools.helpers import load_excel_data
 
 
 class SurveyProcessor(ABC):
@@ -70,9 +73,14 @@ class SurveyProcessor(ABC):
 
 # Concrete subclass for procesing farm survey forms
 class FarmProcessor(SurveyProcessor):
-    def extract_data(self, input_file):
-        print(f"Run src.farm_harvester using {input_file.name}")
-        return f"\tTranscriptions extracted from {input_file.name}"
+    def extract_data(self, input_file) -> Generator[dict]:
+        try:
+            with open(csv_file, newline='') as file_obj:
+                raw_csv_data = csv.DictReader(file_obj, skipinitialspace=True)
+                yield from raw_csv_data
+
+        except csv.Error as csv_error_message:
+            print(f"!!! ERROR in data loading: {csv_error_message}")
 
     def transform_data(self, extracted_data):
         print("Run src.farm_harverster.transform_transcriptions_to_farms")
@@ -88,9 +96,8 @@ class FarmProcessor(SurveyProcessor):
 
 # Concrete subclass for map sheet data
 class MapProcessor(SurveyProcessor):
-    def extract_data(self, input_file):
-        print(f"Run src.map_maker using {input_file.name}")
-        return f"\tMaps extracted from {input_file.name}"
+    def extract_data(self, input_file) -> list[dict]:
+        return load_excel_data(input_file)
 
     def transform_data(self, extracted_data):
         print("No transformations of maps")
