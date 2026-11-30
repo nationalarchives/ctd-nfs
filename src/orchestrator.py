@@ -13,18 +13,19 @@ from src._tools.constants import DB, PATH, REGEX
 
 class SurveyProcessor(ABC):
     # Template method defining the overall process
-    def process_survey(self, input_file):
+    def process_survey(self, input_file) -> None:
         file_parameters = self.parse_input_file_parameters(input_file)
-        if file_parameters['county_code'] in DB.COUNTY_CODES:
-            extracted_data = self.extract_data(file_parameters)
-            transformed_data = self.transform_data(extracted_data)
-            self.preview_documents(transformed_data)
-            rendered_documents = self.build_documents(transformed_data)
-            self.write_documents(rendered_documents)
-            self.zip_documents()
-            self.cache_data(extracted_data)
-        else:
+        if file_parameters['county_code'] not in DB.COUNTY_CODES:
             print(f"{csv_file.stem} not processed because of invalid county code. County code must be one of:\n\t{', '.join(DB.COUNTY_CODES)}")
+            return
+
+        extracted_data = self.extract_data(file_parameters)
+        transformed_data = self.transform_data(extracted_data)
+        self.preview_documents(transformed_data)
+        rendered_documents = self.build_documents(transformed_data)
+        self.write_documents(rendered_documents)
+        self.zip_documents()
+        self.cache_data(extracted_data)
 
     # Common methods
     def parse_input_file_parameters(self, input_file: Path) -> dict:
