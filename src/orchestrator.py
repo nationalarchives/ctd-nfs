@@ -7,18 +7,27 @@
 """
 import csv
 from abc import ABC, abstractmethod
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
 from pathlib import Path
 
 from src._tools.constants import DB, PATH, REGEX
-from src._tools.helpers import load_excel_data
+from src._tools.helpers import (
+    clean_excel_data,
+    load_excel_data,
+    read_county_data_from_cache,
+)
+from src.farm_harvester import (
+    normalise_csv_data,
+    process_transcriptions_for_each_farm,
+    transform_row_data_to_farms,
+)
 
 
 class SurveyProcessor(ABC):
     # Template method defining the overall process
     def process_survey(self, input_file) -> None:
-        file_parameters = self.parse_input_file_parameters(input_file)
-        if file_parameters['county_code'] not in DB.COUNTY_CODES:
+        self.file_parameters = self.parse_input_file_parameters(input_file)
+        if self.file_parameters['county_code'] not in DB.COUNTY_CODES:
             print(f"{csv_file.stem} not processed because of invalid county code. County code must be one of:\n\t{', '.join(DB.COUNTY_CODES)}")
             return
 
@@ -83,8 +92,17 @@ class FarmProcessor(SurveyProcessor):
             print(f"!!! ERROR in data loading: {csv_error_message}")
 
     def transform_data(self, extracted_data):
-        print("Run src.farm_harverster.transform_transcriptions_to_farms")
-        return f"{extracted_data} transformed to farms"
+        normalised_farm_data: Iterator[dict] = normalise_csv_data(extracted_data)
+
+        county_cache = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF32')
+        existing_farms = {}
+        for version_number in county_cache:
+            existing_farms.update(county_cache[version_number])
+
+        initialised_farms: dict = transform_row_data_to_farms(normalised_farm_data, existing_farms, self.file_parameters['build_version'])
+ 
+        print(f"*** PROCESSING TRANSCRIPTIONS for {self.file_parameters['county_code']} ***")
+        return process_transcriptions_for_each_farm(initialised_farms)
 
     def preview_documents(self, transformed_data):
         print("Run src.preview_builder")      
@@ -99,9 +117,8 @@ class MapProcessor(SurveyProcessor):
     def extract_data(self, input_file) -> list[dict]:
         return load_excel_data(input_file)
 
-    def transform_data(self, extracted_data):
-        print("No transformations of maps")
-        return extracted_data
+    def transform_data(self, extracted_data) -> list[dict]:
+        return clean_excel_data(extracted_data)
 
     def preview_documents(self, transformed_data):
         print("No preview of maps")      
