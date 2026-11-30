@@ -6,10 +6,17 @@
 - rendering of JSONs
 """
 import csv
+import tomllib
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Iterator
+from functools import singledispatch
+from itertools import batched
 from pathlib import Path
+from time import sleep
 
+from src._dataclasses.farm_combine import FarmForDiscovery, HarvestedFarm
+from src._dataclasses.farm_record import DiscoveryMAF32
+from src._dataclasses.map_record import DiscoveryMAF73
 from src._tools.constants import DB, PATH, REGEX
 from src._tools.helpers import (
     clean_excel_data,
@@ -25,7 +32,41 @@ from src.farm_harvester import (
 from src.preview_builder import create_html_preview
 
 
+@singledispatch
+def make_document(item, update_scope):
+    pass
+
+@make_document.register(HarvestedFarm) 
+def _(item, update_scope):
+    farm_for_discovery = FarmForDiscovery(item)
+    print(f"Farm {item.farm_reference} --> Built record {item.id} with {len(item.files)} images")
+    return DiscoveryMAF32(farm_for_discovery, update_scope)
+
+@make_document.register(dict)
+def _(item, update_scope):
+    print(f"Farm {item['Reference']} --> Built record {item.id} with {len(item.files)} images")
+    return DiscoveryMAF73(item, update_scope)
+
+
+def build_catalogue_documents(data_for_documents: Generator[HarvestedFarm] |  list[dict], update_scope: str) -> list[dict]:
+    print(" ===== BUILDING DISCOVERY RECORDS ===== ")
+
+    documents = []
+    for batch in batched(data_for_documents, 1000):
+        for item in batch:
+            discovery_document = make_document(item, update_scope)
+            documents.append(discovery_document.to_dict())
+        
+        print(" zzzzzzzzzzz 15 SECOND BATCH PAUSE zzzzzzzzzzz")
+        sleep(15)
+
+    return documents
+
+
 class SurveyProcessor(ABC):
+    def __init__(self, update_scope):
+        self.update_scope= update_scope
+
     # Template method defining the overall process
     def process_survey(self, input_file) -> None:
         self.file_parameters = self.parse_input_file_parameters(input_file)
@@ -36,7 +77,7 @@ class SurveyProcessor(ABC):
         extracted_data = self.extract_data(input_file)
         transformed_data = self.transform_data(extracted_data)
         self.preview_documents(transformed_data)
-        rendered_documents = self.build_documents(transformed_data)
+        rendered_documents = build_catalogue_documents(transformed_data, self.update_scope)
         self.write_documents(rendered_documents)
         self.zip_documents()
         self.cache_data(extracted_data)
@@ -77,11 +118,6 @@ class SurveyProcessor(ABC):
         """extract & transform data from single input file
         """
 
-    @abstractmethod
-    def build_documents(self, value):
-        """retrieve data from cache corresponding to input file and transform into JSONs
-        """
-
 # Concrete subclass for procesing farm survey forms
 class FarmProcessor(SurveyProcessor):
     def extract_data(self, input_file) -> Generator[dict]:
@@ -112,10 +148,6 @@ class FarmProcessor(SurveyProcessor):
         print("*** CREATING HTML PREVIEW ***")
         create_html_preview(proof_file, transformed_data)
 
-    def build_documents(self, value):
-        print("Run src.farm_publisher.build_catalogue_documents")
-        return "Harvested farms rendered to farm documents"
-
 
 # Concrete subclass for map sheet data
 class MapProcessor(SurveyProcessor):
@@ -128,14 +160,14 @@ class MapProcessor(SurveyProcessor):
     def preview_documents(self, transformed_data) -> None:
         pass   
 
-    def build_documents(self, value):
-        print("Run src.map_publisher.build_catalogue_documents")
-        return f"{value}: rendered to map documents"
 
 if __name__ == '__main__':
+    with open(Path(r"src/run_options.toml"), mode="rb") as fp:
+        config = tomllib.load(fp)
+
     print('\nProcessing forms:')
-    farm_processor = FarmProcessor()
-    map_processor = MapProcessor()
+    farm_processor = FarmProcessor(config['farm_publisher']['update_scope'])
+    map_processor = MapProcessor(config['map_publisher']['update_scope'])
 
     for csv_file in PATH.INPUT.glob("*MAF32_HarvesterIN_V[0-9]-2026[0-9][0-9][0-9][0-9]-0[0-9].csv"):
         farm_processor.process_survey(csv_file)
