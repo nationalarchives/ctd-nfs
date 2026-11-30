@@ -17,10 +17,12 @@ from src._tools.helpers import (
     read_county_data_from_cache,
 )
 from src.farm_harvester import (
+    create_proof_file,
     normalise_csv_data,
     process_transcriptions_for_each_farm,
     transform_row_data_to_farms,
 )
+from src.preview_builder import create_html_preview
 
 
 class SurveyProcessor(ABC):
@@ -71,7 +73,7 @@ class SurveyProcessor(ABC):
         """
 
     @abstractmethod
-    def preview_documents(self, transformed_data):
+    def preview_documents(self, transformed_data) -> None:
         """extract & transform data from single input file
         """
 
@@ -104,12 +106,15 @@ class FarmProcessor(SurveyProcessor):
         print(f"*** PROCESSING TRANSCRIPTIONS for {self.file_parameters['county_code']} ***")
         return process_transcriptions_for_each_farm(initialised_farms)
 
-    def preview_documents(self, transformed_data):
-        print("Run src.preview_builder")      
+    def preview_documents(self, transformed_data) -> None:
+        proof_file = create_proof_file(transformed_data, self.file_parameters['county_code'], csv_file.stem)
+
+        print("*** CREATING HTML PREVIEW ***")
+        create_html_preview(proof_file, transformed_data)
 
     def build_documents(self, value):
         print("Run src.farm_publisher.build_catalogue_documents")
-        return f"{value}: rendered to farm documents"
+        return "Harvested farms rendered to farm documents"
 
 
 # Concrete subclass for map sheet data
@@ -120,8 +125,8 @@ class MapProcessor(SurveyProcessor):
     def transform_data(self, extracted_data) -> list[dict]:
         return clean_excel_data(extracted_data)
 
-    def preview_documents(self, transformed_data):
-        print("No preview of maps")      
+    def preview_documents(self, transformed_data) -> None:
+        pass   
 
     def build_documents(self, value):
         print("Run src.map_publisher.build_catalogue_documents")
