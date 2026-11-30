@@ -26,8 +26,7 @@ class SurveyProcessor(ABC):
         return "<file_name.stem>, <build_version> and <file_version>"
 
     def cache_data(self, extracted_data):
-        print("Writing data to cache")
-        return f"{extracted_data} written to cache"
+        print(f"{extracted_data} saved to cache")
 
     def write_documents(self, documents):
         print(f"{documents} and written to JSONs")
