@@ -20,6 +20,10 @@ class SurveyProcessor(ABC):
         self.cache_data(extracted_data)
 
     # Common methods
+    def parse_input_file_parameters(self):
+        print("File name stem, build_version and file_version parsed from input file path")
+        return "<file_name.stem>, <build_version> and <file_version>"
+
     def cache_data(self, extracted_data):
         print("Writing data to cache")
         return f"{extracted_data} written to cache"
