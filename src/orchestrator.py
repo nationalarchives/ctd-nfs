@@ -70,7 +70,7 @@ class SurveyProcessor(ABC):
 # Concrete subclass for procesing farm survey forms
 class FarmProcessor(SurveyProcessor):
     def extract_data(self, file_parameters):
-        print(f"Run src.farm_harvester using {file_parameters}")
+        print(f"Run src.farm_harvester using {file_parameters['county_code']}")
         return "\tTranscriptions extracted from file"
 
     def transform_data(self, extracted_data):
