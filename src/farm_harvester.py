@@ -62,7 +62,7 @@ def create_proof_file(farms_store: dict, county: str, input_file_name: str, test
     """    
 
     farms_in_proof_format = []
-    for harvested_farm in farms_store.values():
+    for harvested_farm in farms_store:
         farm_for_output = FarmForReview(harvested_farm)
         farms_in_proof_format.append(farm_for_output.output_for_review_file())
             
