@@ -6,6 +6,9 @@
 - rendering of JSONs
 """
 from abc import ABC, abstractmethod
+from pathlib import Path
+
+from src._tools.constants import DB, PATH, REGEX
 
 
 class SurveyProcessor(ABC):
@@ -21,9 +24,16 @@ class SurveyProcessor(ABC):
         self.cache_data(extracted_data)
 
     # Common methods
-    def parse_input_file_parameters(self):
-        print("File name stem, build_version and file_version parsed from input file path")
-        return "<file_name.stem>, <build_version> and <file_version>"
+    def parse_input_file_parameters(self, input_file: Path) -> dict:
+        county_code, _ = input_file.name.split(" ", maxsplit=1)
+        # ty: ignore[not-subscriptable] pattern covered by path glob so version must be present 
+        file_version = REGEX.FILE_VERSION.match(input_file.stem)['version']
+        build_version, _ = file_version.split("-")
+        return {
+            'county_code': county_code,
+            'file_version': file_version,
+            'build_version': build_version,
+            }
 
     def cache_data(self, extracted_data):
         print(f"{extracted_data} saved to cache")
