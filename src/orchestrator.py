@@ -104,5 +104,8 @@ if __name__ == '__main__':
     farm_processor = FarmProcessor()
     map_processor = MapProcessor()
 
-    farm_processor.process_survey()
-    map_processor.process_survey()
+    for csv_file in PATH.INPUT.glob("*MAF32_HarvesterIN_V[0-9]-2026[0-9][0-9][0-9][0-9]-0[0-9].csv"):
+        farm_processor.process_survey(csv_file)
+    
+    for map_file in PATH.INPUT.glob("*MAF73_V[0-9]-2026[0-9][0-9][0-9][0-9]*.xlsx"):   
+        map_processor.process_survey(map_file)
