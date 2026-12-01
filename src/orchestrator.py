@@ -152,7 +152,7 @@ class FarmProcessor(SurveyProcessor):
     
     def extract_data(self, input_file) -> Generator[dict]:
         try:
-            with open(csv_file, newline='') as file_obj:
+            with open(input_file, newline='') as file_obj:
                 raw_csv_data = csv.DictReader(file_obj, skipinitialspace=True)
                 yield from raw_csv_data
 
