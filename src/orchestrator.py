@@ -206,8 +206,8 @@ class MapProcessor(SurveyProcessor):
 
     def transform_data(self, extracted_data) -> list[dict]:
         map_data = clean_excel_data(extracted_data)
-        county_from_db = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF73')
-        existing_maps = county_from_db.get(self.file_parameters['build_version'], {})
+        county_cache = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF73')
+        existing_maps = county_cache.get(self.file_parameters['build_version'], {})
         return self._add_ids_to_maps(map_data, existing_maps)          
 
     def preview_documents(self, transformed_data, input_file_name) -> None:
