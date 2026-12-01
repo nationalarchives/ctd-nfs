@@ -20,6 +20,7 @@ from src._dataclasses.map_record import DiscoveryMAF73
 from src._tools.constants import DB, PATH, REGEX
 from src._tools.helpers import (
     clean_excel_data,
+    create_uuid_str,
     load_excel_data,
     read_county_data_from_cache,
 )
@@ -157,6 +158,22 @@ class FarmProcessor(SurveyProcessor):
 class MapProcessor(SurveyProcessor):
     def extract_data(self, input_file) -> list[dict]:
         return load_excel_data(input_file)
+
+    @staticmethod
+    def _add_ids_to_maps(map_data: list[dict], existing_maps: dict) -> list[dict]:
+        amended_map_data: list[dict] = []
+
+        for map in map_data:
+            if map['Reference'] in existing_maps:
+                map['id'] = existing_maps[map['Reference']]['id']
+                map['replica_id'] = existing_maps[map['Reference']]['replica_id']
+            else:
+                map['id'] = create_uuid_str()
+                map['replica_id'] = create_uuid_str()
+
+            amended_map_data.append(map)
+
+        return amended_map_data
 
     def transform_data(self, extracted_data) -> list[dict]:
         return clean_excel_data(extracted_data)
