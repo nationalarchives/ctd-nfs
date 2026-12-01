@@ -6,12 +6,14 @@
 - rendering of JSONs
 """
 import csv
+import json
 import tomllib
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Iterator
 from functools import singledispatch
 from itertools import batched
 from pathlib import Path
+from shutil import make_archive, rmtree
 from time import sleep
 
 from src._dataclasses.farm_combine import FarmForDiscovery, HarvestedFarm
@@ -103,7 +105,16 @@ class SurveyProcessor(ABC):
         print(f"{extracted_data} saved to cache")
 
     def write_documents(self, documents):
-        print(f"{documents} and written to JSONs")
+        logger.info(" ===== WRITING DISCOVERY RECORDS ===== ")
+        publish_dir = PATH.PUBLISH / f"{self.file_parameters['county_code']}/MAF32/{self.file_parameters['build_version']}/"
+
+        if publish_dir.exists():
+            rmtree(publish_dir)
+        publish_dir.mkdir(parents=True)
+        for document in documents:
+            with open(publish_dir / f"{document['record']['iaid']}.json", 'w') as final_file:
+                logger.info(f"Record for farm {document['record']['citableReference']}: {final_file.name} DONE")
+                json.dump(document, final_file)   
 
     def zip_documents(self):
         print("Zipping the JSONs")
