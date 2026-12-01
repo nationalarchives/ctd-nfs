@@ -70,7 +70,7 @@ class SurveyProcessor(ABC):
 
         extracted_data = self.extract_data(input_file)
         transformed_data = self.transform_data(extracted_data)
-        self.preview_documents(transformed_data)
+        self.preview_documents(transformed_data, input_file.stem)
         rendered_documents = self.build_catalogue_documents(transformed_data)
         self.write_documents(rendered_documents)
         self.zip_documents()
@@ -140,7 +140,7 @@ class SurveyProcessor(ABC):
         """
 
     @abstractmethod
-    def preview_documents(self, transformed_data) -> None:
+    def preview_documents(self, transformed_data, input_file_name) -> None:
         """extract & transform data from single input file
         """
 
@@ -172,8 +172,8 @@ class FarmProcessor(SurveyProcessor):
         logger.info(f"*** PROCESSING TRANSCRIPTIONS for {self.file_parameters['county_code']} ***")
         return process_transcriptions_for_each_farm(initialised_farms).values()
 
-    def preview_documents(self, transformed_data) -> None:
-        proof_file = create_proof_file(transformed_data, self.file_parameters['county_code'], csv_file.stem)
+    def preview_documents(self, transformed_data, input_file_name) -> None:
+        proof_file = create_proof_file(transformed_data, self.file_parameters['county_code'], input_file_name)
 
         logger.info("*** CREATING HTML PREVIEW ***")
         create_html_preview(proof_file, transformed_data)
@@ -210,7 +210,7 @@ class MapProcessor(SurveyProcessor):
         existing_maps = county_from_db.get(self.file_parameters['build_version'], {})
         return self._add_ids_to_maps(map_data, existing_maps)          
 
-    def preview_documents(self, transformed_data) -> None:
+    def preview_documents(self, transformed_data, input_file_name) -> None:
         pass   
 
 
