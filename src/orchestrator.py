@@ -62,7 +62,7 @@ class SurveyProcessor(ABC):
     def process_survey(self, input_file) -> None:
         self.file_parameters = self.parse_input_file_parameters(input_file)
         if self.file_parameters['county_code'] not in DB.COUNTY_CODES:
-            logger.info(f"{csv_file.stem} not processed because of invalid county code. County code must be one of:\n\t{', '.join(DB.COUNTY_CODES)}")
+            logger.info(f"{input_file.stem} not processed because of invalid county code. County code must be one of:\n\t{', '.join(DB.COUNTY_CODES)}")
             return
 
         extracted_data = self.extract_data(input_file)
