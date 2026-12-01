@@ -75,6 +75,14 @@ class SurveyProcessor(ABC):
         self.write_documents(rendered_documents)
         self.zip_documents()
         self.cache_data(transformed_data)
+
+    def _get_existing_items_from_cache(self, county_cache):
+        existing_items = {}
+        for version_number in county_cache:
+            existing_items.update(county_cache[version_number])
+
+        return existing_items
+
     # Common methods
     def parse_input_file_parameters(self, input_file: Path) -> dict:
         county_code, _ = input_file.name.split(" ", maxsplit=1)
