@@ -52,7 +52,7 @@ def _(item, update_scope) -> DiscoveryMAF32:
 @make_document.register(dict)
 def _(item, update_scope) -> DiscoveryMAF73:
     discovery_document = DiscoveryMAF73(item, update_scope)
-    logger.info(f"Farm {item['Reference']} --> Built record {item['id']} with {len(discovery_document.files)} images")
+    logger.info(f"Map {item['Reference']} --> Built record {item['id']} with {len(discovery_document.files)} images")
     return discovery_document
 
 
