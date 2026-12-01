@@ -117,7 +117,16 @@ class SurveyProcessor(ABC):
                 json.dump(document, final_file)   
 
     def zip_documents(self):
-        print("Zipping the JSONs")
+        logger.info(" ===== CREATING ZIP ARCHIVE ===== ")
+        
+        directory = PATH.PUBLISH / f"{self.file_parameters['county_code']}/"
+        archive_name = f"{directory}_MAF32_{self.file_parameters['file_version']}"
+        make_archive(
+            archive_name,
+            'zip',
+            root_dir=PATH.PUBLISH,
+            base_dir=f"{self.file_parameters['county_code']}/MAF32/{self.file_parameters['build_version']}",
+        )
 
     @abstractmethod
     def extract_data(self, input_file: Path):
