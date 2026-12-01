@@ -170,9 +170,7 @@ class FarmProcessor(SurveyProcessor):
         normalised_farm_data: Iterator[dict] = normalise_csv_data(extracted_data)
 
         county_cache = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF32')
-        existing_farms = {}
-        for version_number in county_cache:
-            existing_farms.update(county_cache[version_number])
+        existing_farms = self._get_existing_items_from_cache(county_cache)
 
         initialised_farms: dict = transform_row_data_to_farms(normalised_farm_data, existing_farms, self.file_parameters['build_version'])
  
@@ -215,7 +213,7 @@ class MapProcessor(SurveyProcessor):
     def transform_data(self, extracted_data) -> list[dict]:
         map_data = clean_excel_data(extracted_data)
         county_cache = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF73')
-        existing_maps = county_cache.get(self.file_parameters['build_version'], {})
+        existing_maps = self._get_existing_items_from_cache(county_cache)
         return self._add_ids_to_maps(map_data, existing_maps)          
 
     def preview_documents(self, transformed_data, input_file_name) -> None:
