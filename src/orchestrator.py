@@ -59,6 +59,7 @@ def _(item, update_scope) -> DiscoveryMAF73:
 class SurveyProcessor(ABC):
     def __init__(self, update_scope):
         self.update_scope= update_scope
+        self.series = None
 
     # Template method defining the overall process
     def process_survey(self, input_file) -> None:
@@ -106,7 +107,7 @@ class SurveyProcessor(ABC):
 
     def write_documents(self, documents):
         logger.info(" ===== WRITING DISCOVERY RECORDS ===== ")
-        publish_dir = PATH.PUBLISH / f"{self.file_parameters['county_code']}/MAF32/{self.file_parameters['build_version']}/"
+        publish_dir = PATH.PUBLISH / f"{self.file_parameters['county_code']}/{self.series}/{self.file_parameters['build_version']}/"
 
         if publish_dir.exists():
             rmtree(publish_dir)
@@ -120,12 +121,12 @@ class SurveyProcessor(ABC):
         logger.info(" ===== CREATING ZIP ARCHIVE ===== ")
         
         directory = PATH.PUBLISH / f"{self.file_parameters['county_code']}/"
-        archive_name = f"{directory}_MAF32_{self.file_parameters['file_version']}"
+        archive_name = f"{directory}_{self.series}_{self.file_parameters['file_version']}"
         make_archive(
             archive_name,
             'zip',
             root_dir=PATH.PUBLISH,
-            base_dir=f"{self.file_parameters['county_code']}/MAF32/{self.file_parameters['build_version']}",
+            base_dir=f"{self.file_parameters['county_code']}/{self.series}/{self.file_parameters['build_version']}",
         )
 
     @abstractmethod
@@ -145,6 +146,10 @@ class SurveyProcessor(ABC):
 
 # Concrete subclass for procesing farm survey forms
 class FarmProcessor(SurveyProcessor):
+    def __init__(self, update_scope):
+        super().__init__(update_scope)
+        self.series = 'MAF32'
+    
     def extract_data(self, input_file) -> Generator[dict]:
         try:
             with open(csv_file, newline='') as file_obj:
@@ -176,6 +181,10 @@ class FarmProcessor(SurveyProcessor):
 
 # Concrete subclass for map sheet data
 class MapProcessor(SurveyProcessor):
+    def __init__(self, update_scope):
+        super().__init__(update_scope)
+        self.series = 'MAF73'
+
     def extract_data(self, input_file) -> list[dict]:
         return load_excel_data(input_file)
 
