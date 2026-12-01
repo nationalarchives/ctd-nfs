@@ -201,6 +201,7 @@ class MapProcessor(SurveyProcessor):
                 map['replica_id'] = create_uuid_str()
 
             amended_map_data.append(map)
+            logger.info(f"Map {map['Reference']} created")
 
         return amended_map_data
 
