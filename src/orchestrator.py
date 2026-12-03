@@ -7,6 +7,7 @@
 """
 import csv
 import json
+import shelve
 import tomllib
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Iterator
@@ -108,9 +109,6 @@ class SurveyProcessor(ABC):
             sleep(15)
 
         return documents
-    
-    def cache_data(self, extracted_data):
-        print(f"{extracted_data} saved to cache")
 
     def write_documents(self, documents):
         logger.info(" ===== WRITING DISCOVERY RECORDS ===== ")
@@ -135,6 +133,12 @@ class SurveyProcessor(ABC):
             root_dir=PATH.PUBLISH,
             base_dir=f"{self.file_parameters['county_code']}/{self.series}/{self.file_parameters['build_version']}",
         )
+    
+    def cache_data(self, transformed_data):
+        with shelve.open(DB.PRODUCTION, 'c') as farm_db:
+            county_store = farm_db[self.file_parameters['county_code']].copy()
+            county_store[self.series].update({self.file_parameters['build_version']: transformed_data})
+            farm_db[self.file_parameters['county_code']] = county_store.copy()
 
     @abstractmethod
     def extract_data(self, input_file: Path):
@@ -150,6 +154,7 @@ class SurveyProcessor(ABC):
     def preview_documents(self, transformed_data, input_file_name) -> None:
         """extract & transform data from single input file
         """
+
 
 # Concrete subclass for procesing farm survey forms
 class FarmProcessor(SurveyProcessor):
@@ -240,3 +245,4 @@ if __name__ == '__main__':
     
     for map_file in PATH.INPUT.glob("*MAF73_V[0-9]-2026[0-9][0-9][0-9][0-9]*.xlsx"):   
         map_processor.process_survey(map_file)
+
