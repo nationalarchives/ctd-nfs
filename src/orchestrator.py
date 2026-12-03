@@ -210,10 +210,16 @@ class MapProcessor(SurveyProcessor):
 
         return amended_map_data
 
-    def transform_data(self, extracted_data) -> list[dict]:
+    def transform_data(self, extracted_data) -> dict[str, dict]:
         map_data = clean_excel_data(extracted_data)
         county_cache = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF73')
         existing_maps = self._get_existing_items_from_cache(county_cache)
+        map_items = self._add_ids_to_maps(map_data, existing_maps)          
+        return {
+            item['Reference']: item
+            for item in map_items
+        }
+
         return self._add_ids_to_maps(map_data, existing_maps)          
 
     def preview_documents(self, transformed_data, input_file_name) -> None:
