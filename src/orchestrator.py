@@ -166,7 +166,7 @@ class FarmProcessor(SurveyProcessor):
         except csv.Error as csv_error_message:
             logger.info(f"!!! ERROR in data loading: {csv_error_message}")
 
-    def transform_data(self, extracted_data):
+    def transform_data(self, extracted_data) -> dict[str, HarvestedFarm]:
         normalised_farm_data: Iterator[dict] = normalise_csv_data(extracted_data)
 
         county_cache = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF32')
