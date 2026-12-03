@@ -1,5 +1,3 @@
-"""
-"""
 import pprint
 from collections.abc import Generator
 from pathlib import Path
@@ -82,15 +80,4 @@ def create_html_preview(proof_file: Path, harvested_farms: Generator[HarvestedFa
     copy(Path("src/_html/descriptions.js"), Path(proof_file.parent / "descriptions.js"))
     copy(Path("src/_html/style.css"), Path(proof_file.parent / "style.css"))
 
-
-def main(test_mode: bool=False):
-    logger.info("*** PROCESSING PROOF FILES ***")
-    xlsx_files = PATH.HARVEST.glob("TEST/*_HarvesterOUT_*.xlsx") if test_mode else PATH.HARVEST.glob("*_HarvesterOUT_*.xlsx")
-
-    for proof_file in xlsx_files:
-        create_html_preview(proof_file)
-
-
-if __name__ == "__main__":
-    main(test_mode=False)
 
