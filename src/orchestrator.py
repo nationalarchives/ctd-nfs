@@ -175,7 +175,7 @@ class FarmProcessor(SurveyProcessor):
         initialised_farms: dict = transform_row_data_to_farms(normalised_farm_data, existing_farms, self.file_parameters['build_version'])
  
         logger.info(f"*** PROCESSING TRANSCRIPTIONS for {self.file_parameters['county_code']} ***")
-        return process_transcriptions_for_each_farm(initialised_farms).values()
+        return process_transcriptions_for_each_farm(initialised_farms)
 
     def preview_documents(self, transformed_data, input_file_name) -> None:
         proof_file = create_proof_file(transformed_data, self.file_parameters['county_code'], input_file_name)
