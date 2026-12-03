@@ -95,7 +95,7 @@ class SurveyProcessor(ABC):
             'build_version': build_version,
             }
 
-    def build_catalogue_documents(self, data_for_documents: Generator[HarvestedFarm] |  list[dict]) -> list[dict]:
+    def build_catalogue_documents(self, data_for_documents: Iterator[HarvestedFarm | dict]) -> list[dict]:
         logger.info(" ===== BUILDING DISCOVERY RECORDS ===== ")
 
         documents = []
