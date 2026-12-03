@@ -29,12 +29,11 @@ from src._tools.helpers import (
 )
 from src._tools.logging_setup import create_logger
 from src.farm_harvester import (
-    create_proof_file,
     normalise_csv_data,
     process_transcriptions_for_each_farm,
     transform_row_data_to_farms,
 )
-from src.preview_builder import create_html_preview
+from src.preview_builder import create_html_preview, create_proof_file
 
 logger = create_logger("src._config", "logging.yaml")
 

@@ -35,51 +35,18 @@ import tomllib
 from collections.abc import Generator, Iterator
 from pathlib import Path
 
-from src._dataclasses.farm_combine import FarmForReview, HarvestedFarm
+from preview_builder import create_proof_file
+from src._dataclasses.farm_combine import HarvestedFarm
 from src._dataclasses.transcription_model import Transcription
 from src._tools.constants import CSVEXCEL, DB, PATH, REGEX
 from src._tools.helpers import TranscriptionDataError, read_county_data_from_cache
 from src._tools.logging_setup import create_logger
-from src._tools.xlwriter import ExcelWriter
 from src.harvester.farm_attributiser import set_farm_attributes
 from src.harvester.transcription_checker import TranscriptionChecker
 from src.harvester.transcriptions_processor import TranscriptionsProcessor
 from src.preview_builder import create_html_preview
 
 logger = create_logger("src._config", "logging.yaml")
-
-
-def create_proof_file(harvested_farms: Generator[HarvestedFarm], county: str, input_file_name: str, test_mode: bool = False) -> Path:
-    """_summary_
-
-    Arguments:
-        farms_store -- _description_
-        county -- _description_
-        input_file_name -- _description_
-
-    Keyword Arguments:
-        test_mode -- _description_ (default: {False})
-    """    
-
-    farms_in_proof_format = []
-    for harvested_farm in harvested_farms:
-        farm_for_output = FarmForReview(harvested_farm)
-        farms_in_proof_format.append(farm_for_output.output_for_review_file())
-            
-    excel_data = [{
-        'sheet_name': "Sheet1",
-        'row_data': farms_in_proof_format,
-        'column_settings': CSVEXCEL.PROOF_COLUMNS,
-    }]
-    county, _ = input_file_name.split("_", maxsplit=1)
-    harvest_dir = PATH.HARVEST / "TEST" / f"{county}" if test_mode else PATH.HARVEST / f"{county}"
-    harvest_dir.mkdir(exist_ok=True, parents=True)
-  
-    proof_file_name = harvest_dir / f"{input_file_name.replace('_HarvesterIN_', '_HarvesterOUT_')}.xlsx"
-    xlwriter = ExcelWriter()
-    xlwriter.write_excel(excel_data, proof_file_name)
-
-    return proof_file_name
 
 
 def process_transcriptions_for_each_farm(farms_store: dict[str, HarvestedFarm]) -> dict[str, HarvestedFarm]:

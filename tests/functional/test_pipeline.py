@@ -2,10 +2,11 @@ import shelve
 
 import pytest
 
+from preview_builder import create_proof_file
 from src._dataclasses.farm_combine import FarmForDiscovery
 from src._tools.constants import DB
 from src._tools.logging_setup import create_logger
-from src.farm_harvester import create_proof_file, run_pipeline
+from src.farm_harvester import run_pipeline
 
 logger = create_logger("src._config", "logging.yaml")
 
