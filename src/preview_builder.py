@@ -72,6 +72,7 @@ def create_html_preview_context(harvested_farms: Generator[HarvestedFarm], count
            
             
 def create_html_preview(proof_file: Path, harvested_farms: Generator[HarvestedFarm]) -> None:
+    logger.info("*** CREATING HTML PREVIEW ***")
     county, _ = proof_file.name.split("_", maxsplit=1)
     
     context = create_html_preview_context(harvested_farms, county)
