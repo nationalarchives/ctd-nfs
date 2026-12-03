@@ -29,7 +29,7 @@ def write_html_page(context: dict, county: str, previews_file: Path) -> None:
         logger.info(f"... wrote {previews_file}")
 
 
-def create_html_preview_context(harvested_farms: list[HarvestedFarm], county: str) -> dict:
+def create_html_preview_context(harvested_farms: Generator[HarvestedFarm], county: str) -> dict:
     """This will build a WYSIWYG preview page of the description portion of the Discovery record for each farm in the county
 
     Arguments:
@@ -71,7 +71,7 @@ def create_html_preview_context(harvested_farms: list[HarvestedFarm], county: st
     }
            
             
-def create_html_preview(proof_file: Path, harvested_farms: dict[str, HarvestedFarm]) -> None:
+def create_html_preview(proof_file: Path, harvested_farms: Generator[HarvestedFarm]) -> None:
     county, _ = proof_file.name.split("_", maxsplit=1)
     
     context = create_html_preview_context(harvested_farms, county)

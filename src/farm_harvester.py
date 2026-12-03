@@ -49,7 +49,7 @@ from src.preview_builder import create_html_preview
 logger = create_logger("src._config", "logging.yaml")
 
 
-def create_proof_file(farms_store: dict, county: str, input_file_name: str, test_mode: bool = False) -> Path:
+def create_proof_file(harvested_farms: Generator[HarvestedFarm], county: str, input_file_name: str, test_mode: bool = False) -> Path:
     """_summary_
 
     Arguments:
