@@ -2,6 +2,11 @@ import shelve
 import tomllib
 from pathlib import Path
 
+from _deprecated.map_publisher import (
+    build_catalogue_documents,
+    write_catalogue_documents,
+    write_jsons_to_zip_archive,
+)
 from src._tools.constants import DB, PATH, REGEX
 from src._tools.helpers import (
     clean_excel_data,
@@ -10,11 +15,6 @@ from src._tools.helpers import (
     read_county_data_from_cache,
 )
 from src._tools.logging_setup import create_logger
-from src.map_publisher import (
-    build_catalogue_documents,
-    write_catalogue_documents,
-    write_jsons_to_zip_archive,
-)
 
 logger = create_logger("src._config", "logging.yaml")
 
@@ -81,7 +81,7 @@ def process_proof_files(config: dict) -> None:
 
     for proof_file in xlsx_files:
         county_code, _ = proof_file.name.split(" ", maxsplit=1)
-        if (version := REGEX.TRANSCRIPTIONS_VERSION.match(proof_file.stem)['version']) in ["V0", "V1"]:
+        if (version := REGEX.TRANSCRIPTIONS_VERSION.match(proof_file.stem)['version']) in ["V0", "V1"]:  # ty: ignore[not-subscriptable]
             logger.error("Input file version must be V2 or above")
             continue
 
@@ -99,7 +99,7 @@ def process_proof_files(config: dict) -> None:
         map_data_with_exising_ids = get_existing_map_ids(map_data, existing_maps)          
         final_documents = build_catalogue_documents(map_data_with_exising_ids, config['update_scope'])
         write_catalogue_documents(final_documents, county_code, version)
-        file_version = REGEX.FILE_VERSION.match(proof_file.stem)['version']
+        file_version = REGEX.FILE_VERSION.match(proof_file.stem)['version']  # ty: ignore[not-subscriptable]
         write_jsons_to_zip_archive(county_code, file_version, version)
 
 
