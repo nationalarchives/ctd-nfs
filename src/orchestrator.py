@@ -79,6 +79,8 @@ class SurveyProcessor(ABC):
     def _get_existing_items_from_cache(self, county_cache):
         existing_items = {}
         for version_number in county_cache:
+            if version_number == "V0":
+                continue
             existing_items.update(county_cache[version_number])
 
         return existing_items
