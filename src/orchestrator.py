@@ -240,8 +240,10 @@ if __name__ == '__main__':
     map_processor = MapProcessor(config['map_publisher']['update_scope'])
 
     for csv_file in PATH.INPUT.glob("*MAF32_HarvesterIN_V[0-9]-2026[0-9][0-9][0-9][0-9]-0[0-9].csv"):
+        logger.info(f"*** HARVESTING TRANSCRIPTIONS from {csv_file.name} ***")
         farm_processor.process_survey(csv_file)
     
     for map_file in PATH.INPUT.glob("*MAF73_V[0-9]-2026[0-9][0-9][0-9][0-9]*.xlsx"):   
+        logger.info(f" ===== PROCESSING MAP SHEETS from {map_file.name} ===== ")
         map_processor.process_survey(map_file)
 
