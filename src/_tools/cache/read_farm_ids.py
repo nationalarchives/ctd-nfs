@@ -1,10 +1,28 @@
+import shelve
+
 from src._dataclasses.farm_combine import HarvestedFarm
-from src._tools.constants import PATH, REGEX
+from src._tools.constants import DB, PATH, REGEX
 from src._tools.helpers import clean_excel_data, load_excel_data
 from src._tools.logging_setup import create_logger
-from src.farm_harvester import write_farms_to_db
 
 logger = create_logger("src._config", "logging.yaml")
+
+
+def write_farms_to_db(farms_store: dict[str, HarvestedFarm], county_code: str, version: str, test_mode: bool = False) -> None:
+    """_summary_
+
+    Arguments:
+        farms_store -- _description_
+        county -- _description_
+
+    Keyword Arguments:
+        test_mode -- _description_ (default: {False})
+    """
+    with shelve.open(DB.TEST if test_mode else DB.PRODUCTION, 'c') as farm_db:
+        county_data = farm_db[county_code].copy()
+        county_data.update({'MAF32': {version: farms_store}})
+    
+        farm_db[county_code] = county_data.copy()
 
 
 for out_file in PATH.HARVEST.glob("RD*.xlsx"):

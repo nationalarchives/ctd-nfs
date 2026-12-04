@@ -1,5 +1,3 @@
-"""
-"""
 import pprint
 from collections.abc import Generator
 from pathlib import Path
@@ -8,8 +6,9 @@ from shutil import copy
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src._dataclasses.farm_combine import FarmForReview, HarvestedFarm
-from src._tools.constants import PATH
+from src._tools.constants import CSVEXCEL, PATH
 from src._tools.logging_setup import create_logger
+from src._tools.xlwriter import ExcelWriter
 
 logger = create_logger("src._config", "logging.yaml")
 
@@ -17,7 +16,7 @@ logger = create_logger("src._config", "logging.yaml")
 pretty = pprint.PrettyPrinter(indent=4)
 
 
-def write_html_page(context: dict, county: str, previews_file: str) -> None:
+def write_html_page(context: dict, county: str, previews_file: Path) -> None:
     environment = Environment(
         loader=FileSystemLoader("src/_html/"),
         autoescape=select_autoescape(enabled_extensions=('html', 'xml'),
@@ -71,10 +70,11 @@ def create_html_preview_context(harvested_farms: Generator[HarvestedFarm], count
     }
            
             
-def create_html_preview(proof_file: Path, harvested_farms: dict) -> None:
+def create_html_preview(proof_file: Path, harvested_farms: Generator[HarvestedFarm]) -> None:
+    logger.info("*** CREATING HTML PREVIEW ***")
     county, _ = proof_file.name.split("_", maxsplit=1)
     
-    context = create_html_preview_context(harvested_farms.values(), county)
+    context = create_html_preview_context(harvested_farms, county)
 
     previews_file_name = f"{proof_file.name.replace('_HarvesterOUT_', '_DiscoveryPreviews_').replace('xlsx', 'html')}"
     write_html_page(context, county, Path(proof_file.parent/ previews_file_name))
@@ -82,14 +82,36 @@ def create_html_preview(proof_file: Path, harvested_farms: dict) -> None:
     copy(Path("src/_html/style.css"), Path(proof_file.parent / "style.css"))
 
 
-def main(test_mode: bool=False):
-    logger.info("*** PROCESSING PROOF FILES ***")
-    xlsx_files = PATH.HARVEST.glob("TEST/*_HarvesterOUT_*.xlsx") if test_mode else PATH.HARVEST.glob("*_HarvesterOUT_*.xlsx")
+def create_proof_file(harvested_farms: Generator[HarvestedFarm], county: str, input_file_name: str, test_mode: bool = False) -> Path:
+    """_summary_
 
-    for proof_file in xlsx_files:
-        create_html_preview(proof_file)
+    Arguments:
+        farms_store -- _description_
+        county -- _description_
+        input_file_name -- _description_
 
+    Keyword Arguments:
+        test_mode -- _description_ (default: {False})
+    """
 
-if __name__ == "__main__":
-    main(test_mode=False)
+    farms_in_proof_format = []
+    for harvested_farm in harvested_farms:
+        farm_for_output = FarmForReview(harvested_farm)
+        farms_in_proof_format.append(farm_for_output.output_for_review_file())
+
+    excel_data = [{
+        'sheet_name': "Sheet1",
+        'row_data': farms_in_proof_format,
+        'column_settings': CSVEXCEL.PROOF_COLUMNS,
+    }]
+    county, _ = input_file_name.split("_", maxsplit=1)
+    harvest_dir = PATH.HARVEST / "TEST" / f"{county}" if test_mode else PATH.HARVEST / f"{county}"
+    harvest_dir.mkdir(exist_ok=True, parents=True)
+
+    proof_file_name = harvest_dir / f"{input_file_name.replace('_HarvesterIN_', '_HarvesterOUT_')}.xlsx"
+    xlwriter = ExcelWriter()
+    xlwriter.write_excel(excel_data, proof_file_name)
+
+    return proof_file_name
+
 

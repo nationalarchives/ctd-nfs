@@ -28,61 +28,21 @@ Yields:
     1. Farm_IDs maps each farm's catalogue reference to its iaID & replicaID
     2. File_IDs maps each form image file name to its image id
 """
-import csv
-import shelve
-import sys
-import tomllib
 from collections.abc import Generator, Iterator
-from pathlib import Path
 
-from src._dataclasses.farm_combine import FarmForReview, HarvestedFarm
+from src._dataclasses.farm_combine import HarvestedFarm
 from src._dataclasses.transcription_model import Transcription
-from src._tools.constants import CSVEXCEL, DB, PATH, REGEX
-from src._tools.helpers import TranscriptionDataError, read_county_data_from_cache
+from src._tools.constants import CSVEXCEL
+from src._tools.helpers import TranscriptionDataError
 from src._tools.logging_setup import create_logger
-from src._tools.xlwriter import ExcelWriter
 from src.harvester.farm_attributiser import set_farm_attributes
 from src.harvester.transcription_checker import TranscriptionChecker
 from src.harvester.transcriptions_processor import TranscriptionsProcessor
-from src.preview_builder import create_html_preview
 
 logger = create_logger("src._config", "logging.yaml")
 
 
-def create_proof_file(farms_store: dict, county: str, input_file_name: str, test_mode: bool = False) -> str:
-    """_summary_
-
-    Arguments:
-        farms_store -- _description_
-        county -- _description_
-        input_file_name -- _description_
-
-    Keyword Arguments:
-        test_mode -- _description_ (default: {False})
-    """    
-
-    farms_in_proof_format = []
-    for harvested_farm in farms_store.values():
-        farm_for_output = FarmForReview(harvested_farm)
-        farms_in_proof_format.append(farm_for_output.output_for_review_file())
-            
-    excel_data = [{
-        'sheet_name': "Sheet1",
-        'row_data': farms_in_proof_format,
-        'column_settings': CSVEXCEL.PROOF_COLUMNS,
-    }]
-    county, _ = input_file_name.split("_", maxsplit=1)
-    harvest_dir = PATH.HARVEST / "TEST" / f"{county}" if test_mode else PATH.HARVEST / f"{county}"
-    harvest_dir.mkdir(exist_ok=True, parents=True)
-  
-    proof_file_name = harvest_dir / f"{input_file_name.replace('_HarvesterIN_', '_HarvesterOUT_')}.xlsx"
-    xlwriter = ExcelWriter()
-    xlwriter.write_excel(excel_data, proof_file_name)
-
-    return proof_file_name
-
-
-def process_transcriptions_for_each_farm(farms_store: dict[str, dict[str, HarvestedFarm]]) -> dict[str, dict[str, HarvestedFarm]]:
+def process_transcriptions_for_each_farm(farms_store: dict[str, HarvestedFarm]) -> dict[str, HarvestedFarm]:
     """_summary_
 
     Arguments:
@@ -106,23 +66,6 @@ def process_transcriptions_for_each_farm(farms_store: dict[str, dict[str, Harves
         logger.info(f"Processed {index: 5d} of {total_farms: 5d}: {farm.farm_reference} ({farm.catalogue_reference})")
 
     return farms_store
-
-
-def write_farms_to_db(farms_store: dict[str, HarvestedFarm], county_code: str, version: str, test_mode: bool = False) -> None:
-    """_summary_
-
-    Arguments:
-        farms_store -- _description_
-        county -- _description_
-
-    Keyword Arguments:
-        test_mode -- _description_ (default: {False})
-    """
-    with shelve.open(DB.TEST if test_mode else DB.PRODUCTION, 'c') as farm_db:
-        county_data = farm_db[county_code].copy()
-        county_data.update({'MAF32': {version: farms_store}})
-    
-        farm_db[county_code] = county_data.copy()
 
 
 def collate_transcription_by_farm(candidate_farm: HarvestedFarm, transcription: Transcription, farms_store: dict, row_number: int) -> HarvestedFarm:
@@ -196,7 +139,7 @@ def transform_row_to_transcription(farm_data_row: dict, row_number: int) -> Tran
         return
 
 
-def transform_row_data_to_farms(csv_data: Iterator[dict], cached_farms: dict, build_version: str) -> dict[str, dict[str, HarvestedFarm]]:
+def transform_row_data_to_farms(csv_data: Iterator[dict], cached_farms: dict, build_version: str) -> dict[str, HarvestedFarm]:
     """_summary_
 
     Arguments:
@@ -259,75 +202,4 @@ def normalise_csv_data(raw_csv_data: Iterator[dict]) -> Generator[dict]:
                 normalised_data_row[key] = value.strip()
 
         yield normalised_data_row
-
-
-def load_data_from_file(csv_file: Path) -> Generator[dict]:
-    """_summary_
-
-    Args:
-        csv_file (Path):  
-
-    Returns:
-        Generator[dict, None, None]: _description_
-    """
-
-    try:
-        with open(csv_file, newline='') as file_obj:
-            raw_csv_data = csv.DictReader(file_obj, skipinitialspace=True)
-            yield from raw_csv_data
-
-    except csv.Error as csv_error_message:
-        logger.info(f"!!! ERROR in data loading: {csv_error_message}")
-
-
-def run_pipeline(config: dict) -> None:
-    """_summary_
-
-    Keyword Arguments:
-        test_mode -- _description_ (default: {False})
-    """    
-    input_files = PATH.INPUT.glob("TEST/*MAF32_HarvesterIN_*.csv") if config['test_mode'] else PATH.INPUT.glob("*MAF32_HarvesterIN_*.csv")
-
-    for csv_file in input_files:
-        county_code, _ = csv_file.stem.split(" ", maxsplit=1)
-        if county_code not in DB.COUNTY_CODES:
-            print(f"{csv_file.stem} not processed because of invalid county code. County code must be one of:\n\t{', '.join(DB.COUNTY_CODES)}")
-            continue
-
-        if config['harvest']:
-            version = REGEX.TRANSCRIPTIONS_VERSION.match(csv_file.stem)['version']
-            logger.info(f"*** HARVESTING FILE: {csv_file.stem} ***")
-            raw_farm_data: Iterator[dict] = load_data_from_file(csv_file)
-            normalised_farm_data: Iterator[dict] = normalise_csv_data(raw_farm_data)
-
-            county_cache = read_county_data_from_cache(county_code, 'MAF32', config['test_mode'])
-            existing_farms = {}
-            for version_number in county_cache:
-                existing_farms.update(county_cache[version_number])
-
-            initialised_farms: dict = transform_row_data_to_farms(normalised_farm_data, existing_farms, version)
-            
-
-        if config['process']:
-            logger.info(f"*** PROCESSING TRANSCRIPTIONS for {county_code} ***")
-            harvested_farms = process_transcriptions_for_each_farm(initialised_farms)
-            write_farms_to_db(harvested_farms, county_code, version, config['test_mode'])
-
-            logger.info("*** CREATING PROOF FILE ***")
-            proof_file = create_proof_file(harvested_farms, county_code, csv_file.stem, config['test_mode'])
-
-            logger.info("*** CREATING HTML PREVIEW ***")
-            create_html_preview(proof_file, harvested_farms)
-
-
-def main():
-    logger.info(" ===== HARVESTING TRANSCRIPTION FILES ===== ")
-    with open(Path(r"src/run_options.toml"), mode="rb") as fp:
-        config = tomllib.load(fp)
-
-    run_pipeline(config['harvester'])
-
-
-if __name__ == "__main__":
-    main()
 
