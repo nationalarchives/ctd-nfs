@@ -33,7 +33,7 @@ from src.harvester.farm_harvester import (
     process_transcriptions_for_each_farm,
     transform_row_data_to_farms,
 )
-from src.preview_builder import create_html_preview, create_proof_file
+from src.harvester.preview_builder import create_html_preview, create_proof_file
 
 logger = create_logger("src._config", "logging.yaml")
 

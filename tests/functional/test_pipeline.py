@@ -5,7 +5,7 @@ import pytest
 from src._dataclasses.farm_combine import FarmForDiscovery
 from src._tools.constants import DB
 from src._tools.logging_setup import create_logger
-from src.preview_builder import create_proof_file
+from src.harvester.preview_builder import create_proof_file
 
 logger = create_logger("src._config", "logging.yaml")
 
