@@ -215,11 +215,45 @@ class MapProcessor(SurveyProcessor):
 
         return amended_map_data
 
+    # NOTE: nonce code that was used to create V2 of HD maps. 
+    # TODO: move this code to scratch or _tools.cache
+    """
+    Needed because at the time map sheet files did not have an identifier which had been implemented the V1 Transcription files
+
+    @staticmethod
+    def _copy_old_reference_keys_for_HD(existing_maps: dict) -> dict:
+
+        old_references = [
+            "MAF 73/18/5/[NWandNEandSWandSE]",
+            "MAF 73/18/9/[NWandNEandSWandSE]",
+            "MAF 73/18/15/[NWandNEandSWandSE]",
+        ]
+
+        new_references = [
+            "MAF 73/18/5/NW-SE",
+            "MAF 73/18/9/NW-SE",
+            "MAF 73/18/15/NW-SE",
+
+        ]
+
+        for item in zip(old_references, new_references):
+            old_ref, new_ref = item
+            existing_maps[new_ref] = existing_maps[old_ref]
+
+        return existing_maps
+    """
+
     def transform_data(self, extracted_data) -> dict[str, dict]:
         map_data = clean_excel_data(extracted_data)
         county_cache = read_county_data_from_cache(self.file_parameters['county_code'], 'MAF73')
         existing_maps = self._get_existing_items_from_cache(county_cache)
+        # NOTE: see note above
+        """
+        if self.file_parameters['county_code'] == 'HD':
+            existing_maps = self._copy_old_reference_keys_for_HD(existing_maps)
+        """
         map_items = self._add_ids_to_maps(map_data, existing_maps)          
+
         return {
             item['Reference']: item
             for item in map_items
