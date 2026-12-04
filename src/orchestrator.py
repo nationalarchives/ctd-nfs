@@ -28,7 +28,7 @@ from src._tools.helpers import (
     read_county_data_from_cache,
 )
 from src._tools.logging_setup import create_logger
-from src.farm_harvester import (
+from src.harvester.farm_harvester import (
     normalise_csv_data,
     process_transcriptions_for_each_farm,
     transform_row_data_to_farms,
