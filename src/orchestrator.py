@@ -261,8 +261,6 @@ class MapProcessor(SurveyProcessor):
             for item in map_items
         }
 
-        return self._add_ids_to_maps(map_data, existing_maps)          
-
     def preview_documents(self, transformed_data, input_file_name) -> None:
         pass   
 
