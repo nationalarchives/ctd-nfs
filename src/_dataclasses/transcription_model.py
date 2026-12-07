@@ -46,13 +46,13 @@ class Filename(ValueObject):
             return match['parish_number']
 
 
-@dataclass(frozen=True)
-class FormType(ValueObject):
-    name: str
-
-    def __post_init__(self):
-        if self.name not in DATA.FORM_TYPES:
-            raise TranscriptionDataError(f"Form type '{self.name}' is not a recognised form.")
+# @dataclass(frozen=True)
+# class FormType(ValueObject):
+#     name: str
+# 
+#     def __post_init__(self):
+#         if self.name not in DATA.FORM_TYPES:
+#             raise TranscriptionDataError(f"Form type '{self.name}' is not a recognised form.")
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,8 @@ class TranscriptionID(ValueObject):
         if self.value != "_null_" and not _transcription_id_pattern_match(self.value):
             raise TranscriptionDataError(f"{self.value} does not match expected ID pattern <county_code><zero-padded 6-digit number> e.g., 'RD012345'")
 
+
+type FormType = typing.Literal["C 47/SSY", "C 49/SSY", "C51/SSY", "SF", "SF C69/SSY", "B496/EI", "Other", "Cover"]
 
 @dataclass
 class Transcription:
