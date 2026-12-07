@@ -77,7 +77,7 @@ class Transcription:
 
     filename_1: str
     filename_2: str
-    document_type: str
+    document_type: FormType
     county: str
     parish: str
     primary_farm_number: str
