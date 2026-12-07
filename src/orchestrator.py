@@ -100,9 +100,10 @@ class SurveyProcessor(ABC):
         extracted_data = self.extract_data(input_file)
         transformed_data = self.transform_data(extracted_data)
         self.preview_documents(transformed_data, input_file.stem)
-        rendered_documents = self.build_catalogue_documents(transformed_data.values())
-        self.write_documents(rendered_documents)
-        self.zip_documents()
+        if self.file_parameters['build_version'] != "V0":
+            rendered_documents = self.build_catalogue_documents(transformed_data.values())
+            self.write_documents(rendered_documents)
+            self.zip_documents()
         self.cache_data(transformed_data)
 
     def _get_existing_items_from_cache(self, county_cache):
