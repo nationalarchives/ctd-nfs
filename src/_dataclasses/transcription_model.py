@@ -2,6 +2,8 @@ import re
 import typing
 from dataclasses import dataclass
 
+from pydantic import BaseModel
+
 from src._tools.constants import DATA, REGEX
 from src._tools.helpers import TranscriptionDataError, ValueObject, get_piece_value
 
@@ -66,8 +68,7 @@ class TranscriptionID(ValueObject):
 
 type FormType = typing.Literal["C 47/SSY", "C 49/SSY", "C51/SSY", "SF", "SF C69/SSY", "B496/EI", "Other", "Cover"]
 
-@dataclass
-class Transcription:
+class Transcription(BaseModel):
     """
     all values except catalogue_reference will be instantiated from the raw csv data and then validated in a later step
     all fields after primary_farm_number are lists to accomodate variation in names and addresses when original forms were filled out 
