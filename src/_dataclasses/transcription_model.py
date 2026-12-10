@@ -112,12 +112,12 @@ class Transcription:
     
     @property
     def is_cover_page(self) -> bool:
-        return self.file1.is_cover and self.document_type.name == "Cover" and not self.has_data
+        return self.file1.is_cover and self.document_type == "Cover" and not self.has_data
  
     @property
     def is_form(self) -> bool:
-        standard_form: bool = self.document_type.name not in ["Other", "Cover"] and self.has_data
-        other_form: bool = self.document_type.name == "Other"
+        standard_form: bool = self.document_type not in ["Other", "Cover"] and self.has_data
+        other_form: bool = self.document_type == "Other"
         return (not self.is_cover_page) and (standard_form or other_form)
     
     def __post_init__(self):
@@ -141,7 +141,7 @@ class Transcription:
             'ID': self.trid.value,
             'filename_1': self.file1.name,
             'filename_2': self.file2.name,
-            'document_type': self.document_type.name,
+            'document_type': self.document_type,
             'county': self.county,
             'parish': self.parish,
             'primary_farm_number': self.primary_farm_number,
