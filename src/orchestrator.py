@@ -106,7 +106,7 @@ class SurveyProcessor(ABC):
             self.zip_documents()
         self.cache_data(transformed_data)
 
-    def _get_existing_items_from_cache(self, county_cache):
+    def _get_existing_items_from_cache(self, county_cache) -> dict:
         existing_items = {}
         for version_number in county_cache:
             if version_number == "V0":
