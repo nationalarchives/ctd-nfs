@@ -214,11 +214,8 @@ class FarmProcessor(SurveyProcessor):
         return process_transcriptions_for_each_farm(initialised_farms)
 
     def preview_documents(self, transformed_data, input_file_name) -> None:
-        farms_generator = iter(transformed_data.values())
-        proof_file = create_proof_file(farms_generator, self.file_parameters['county_code'], input_file_name)
-
-        logger.info("*** CREATING HTML PREVIEW ***")
-        create_html_preview(proof_file, farms_generator)
+        proof_file = create_proof_file(iter(transformed_data.values()), self.file_parameters['county_code'], input_file_name)
+        create_html_preview(proof_file, iter(transformed_data.values()))
 
 
 # Concrete subclass for map sheet data
