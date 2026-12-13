@@ -139,14 +139,14 @@ class TranscriptionsProcessor:
             NOTE: this check is disabled until can determine if it's necessary because filenames now contain letters, so harder to calculate consecutive values
             if current_form_name == 'B496/EI' and \
                 collated_forms['B496/EI'] and \
-                self._does_B496_have_3rd_image(transcription.file1, transcription.file2, collated_forms['B496/EI'][-1]):
-                    collated_forms[current_form_name][-1].append(ImageFile(transcription.file1))
+                self._does_B496_have_3rd_image(transcription.image1, transcription.image2, collated_forms['B496/EI'][-1]):
+                    collated_forms[current_form_name][-1].append(ImageFile(transcription.image1))
                     continue
             """
            
             image_set = [
                 ImageFile(file)
-                for file in [transcription.file1, transcription.file2]
+                for file in [transcription.image1, transcription.image2]
                 if file
             ]
             collated_forms[current_form_name].append(image_set)
