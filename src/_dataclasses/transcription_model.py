@@ -70,15 +70,6 @@ class Image(BaseModel):
             return match['parish_number']
 
 
-@dataclass(frozen=True)
-class TranscriptionID(ValueObject):
-    value: str
-
-    def __post_init__(self):
-        if self.value != "_null_" and not _transcription_id_pattern_match(self.value):
-            raise TranscriptionDataError(f"{self.value} does not match expected ID pattern <county_code><zero-padded 6-digit number> e.g., 'RD012345'")
-
-
 type FormType = typing.Literal["C 47/SSY", "C 49/SSY", "C51/SSY", "SF", "SF C69/SSY", "B496/EI", "Other", "Cover"]
 
 class Transcription(BaseModel):
@@ -135,6 +126,12 @@ class Transcription(BaseModel):
         standard_form: bool = self.document_type not in ["Other", "Cover"] and self.has_data
         other_form: bool = self.document_type == "Other"
         return (not self.is_cover_page) and (standard_form or other_form)
+
+    @model_validator(mode="after")
+    def check_transcription_id(self) -> Self:
+        if self.ID != "_null_" and not _transcription_id_pattern_match(self.ID):
+            raise TranscriptionDataError(f"{self.ID} does not match expected ID pattern <county_code><zero-padded 6-digit number> e.g., 'RD012345'")
+        return self            
     
     def __post_init__(self):
         """
