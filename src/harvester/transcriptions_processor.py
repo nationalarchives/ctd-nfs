@@ -13,7 +13,7 @@ class TranscriptionsProcessor:
 
     def _check_for_multiple_forms(self) -> str | None:
         form_totals = Counter([
-            transcription.document_type.name
+            transcription.document_type
             for transcription in self.transcriptions
         ])
         warning = ""
@@ -131,7 +131,7 @@ class TranscriptionsProcessor:
         collated_forms = {}
 
         for transcription in self.transcriptions:
-            current_form_name = transcription.document_type.name
+            current_form_name = transcription.document_type
             if current_form_name not in collated_forms:
                 collated_forms[current_form_name] = []
 
