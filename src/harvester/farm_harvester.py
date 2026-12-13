@@ -28,6 +28,7 @@ Yields:
     1. Farm_IDs maps each farm's catalogue reference to its iaID & replicaID
     2. File_IDs maps each form image file name to its image id
 """
+import sys
 from collections.abc import Generator, Iterator
 
 from src._dataclasses.farm_combine import HarvestedFarm
