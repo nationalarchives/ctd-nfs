@@ -53,26 +53,26 @@ class TranscriptionChecker:
 
         if not self.transcription.image1.is_cover and self.transcription.image2 and self.transcription.document_type == "Cover":
             self.warnings['Filename Warnings'].append(
-                f"{self.row_prefix}Form type is 'Cover' but two form images were provided: {self.transcription.image1.name} and {self.transcription.image2.name}."
+                f"{self.row_prefix}Form type is 'Cover' but two form images were provided: {self.transcription.image1.filename} and {self.transcription.image2.filename}."
             )
             self.warnings['Type Warnings'].append(f"{self.row_prefix}[see Filename Warnings]")
 
         elif self.transcription.document_type == "Cover" and not self.transcription.image1.is_cover:
             self.warnings['Filename Warnings'].append(
-                f"{self.row_prefix}Form type is 'Cover' but {self.transcription.image1.name} does not match expected cover pattern or have image number 0001."
+                f"{self.row_prefix}Form type is 'Cover' but {self.transcription.image1.filename} does not match expected cover pattern or have image number 0001."
             )
             self.warnings['Type Warnings'].append(f"{self.row_prefix}[see Filename Warnings]")
 
         elif self.transcription.document_type != "Cover" and self.transcription.image1.is_cover:
             self.warnings['Filename Warnings'].append(
-                f"{self.row_prefix}{self.transcription.image1.name} matches expected cover pattern or has image number 0001 but form type is '{self.transcription.document_type}'."
+                f"{self.row_prefix}{self.transcription.image1.filename} matches expected cover pattern or has image number 0001 but form type is '{self.transcription.document_type}'."
             )
             self.warnings['Type Warnings'].append(f"{self.row_prefix}[see Filename Warnings]")
 
         elif self.transcription.document_type == "Cover" and self.transcription.image1.is_cover and self.transcription.image2:
             self.warnings['Filename Warnings'].append(
-                f"{self.row_prefix}Form type is 'Cover', and {self.transcription.image1.name} matches expected pattern for cover image " \
-                f"but additional image {self.transcription.image2.name} was also provided."
+                f"{self.row_prefix}Form type is 'Cover', and {self.transcription.image1.filename} matches expected pattern for cover image " \
+                f"but additional image {self.transcription.image2.filename} was also provided."
             )
             self.warnings['Type Warnings'].append(f"{self.row_prefix}document is listed as 'Cover' in data but two form images provided.")
 
@@ -100,7 +100,7 @@ class TranscriptionChecker:
             warnings (dict):
         """
         
-        filenames = f"{self.transcription.image1.name} and {self.transcription.image2.name}"
+        filenames = f"{self.transcription.image1.filename} and {self.transcription.image2.filename}"
         if self.transcription.image1.piece != self.transcription.image2.piece:
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}{filenames} have different pieces.")
 
@@ -121,10 +121,10 @@ class TranscriptionChecker:
 
     def _check_filename_values_against_catalogue_reference(self) -> None:
         if self.transcription.image1.piece != self.transcription.piece:
-            self.warnings['Filename Warnings'].append(f"{self.row_prefix}{self.transcription.image1.name} piece value does not match the catalogue reference.")
+            self.warnings['Filename Warnings'].append(f"{self.row_prefix}{self.transcription.image1.filename} piece value does not match the catalogue reference.")
 
         if self.transcription.image1.parish_number != self.transcription.parish_number:
-            self.warnings['Filename Warnings'].append(f"{self.row_prefix}{self.transcription.image1.name} parish number does not match the catalogue reference.")
+            self.warnings['Filename Warnings'].append(f"{self.row_prefix}{self.transcription.image1.filename} parish number does not match the catalogue reference.")
 
     @staticmethod
     def _vali_dates(candi_date: str) -> str | None:    
@@ -197,7 +197,7 @@ class TranscriptionChecker:
                     continue
 
     def _check_for_other_row_data_issues(self) -> None:
-        if self.transcription.image1.name and self.transcription.image2.name:
+        if self.transcription.image1.filename and self.transcription.image2.filename:
             self._check_values_between_filenames()
 
         for key in ['field_info_date', 'primary_record_date']:
