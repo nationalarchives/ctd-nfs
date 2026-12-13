@@ -79,7 +79,7 @@ def collate_transcription_by_farm(candidate_farm: HarvestedFarm, transcription: 
     Returns:
         _description_
     """    
-    form_type = transcription.document_type.name
+    form_type = transcription.document_type
     if candidate_farm.catalogue_reference not in farms_store:
         candidate_farm.source_data[form_type].append(transcription)
         logger.info(f"NEW FARM {candidate_farm.farm_reference} ({candidate_farm.catalogue_reference}) created from transcription instance {row_number} (form {form_type})")
