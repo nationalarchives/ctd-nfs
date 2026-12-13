@@ -1,11 +1,18 @@
 import re
 import typing
+import uuid
 from dataclasses import dataclass
+from typing import Self
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, computed_field, model_validator
 
 from src._tools.constants import DATA, REGEX
-from src._tools.helpers import TranscriptionDataError, ValueObject, get_piece_value
+from src._tools.helpers import (
+    TranscriptionDataError,
+    ValueObject,
+    create_uuid_str,
+    get_piece_value,
+)
 
 
 def _page_pattern_match(filename: str) -> re.Match[str] | None:
@@ -20,31 +27,46 @@ def _transcription_id_pattern_match(ID: str) -> re.Match[str] | None:
     return REGEX.TRANSCRIPTION_ID.match(ID)
 
 
-@dataclass(frozen=True)
-class Filename(ValueObject):
-    name: str
+class Image(BaseModel):
+    filename: str 
+    id_: uuid.UUID = Field(default_factory=create_uuid_str) 
 
-    def __post_init__(self):
-        if not (_page_pattern_match(self.name) or _cover_pattern_match(self.name)):
-            raise TranscriptionDataError(f"{self.name} does not match expected pattern for form images or cover.")
+    @model_validator(mode="after")
+    def check_filename_pattern(self) -> Self:
+        if not (_page_pattern_match(self.filename) or _cover_pattern_match(self.filename)):
+            raise TranscriptionDataError(f"{self.filename} does not match expected pattern for form images or cover.")
+        return self
 
-    @property   
-    def is_cover(self) -> bool:
-        return bool(_cover_pattern_match(self.name))
-    
+    @computed_field
     @property
-    def image_number(self) -> int | None:
-        if match := _page_pattern_match(self.name):
+    def id(self) -> uuid.UUID:
+        return self.id_
+
+    @id.setter
+    def id(self, value: uuid.UUID):
+        self.id_: uuid.UUID = value
+
+    @computed_field
+    @property
+    def is_cover(self) -> bool:
+        return bool(_cover_pattern_match(self.filename))
+    
+    @computed_field
+    @property
+    def number(self) -> str | None:
+        if match := _page_pattern_match(self.filename):
             return match['image_number']
     
+    @computed_field
     @property
     def piece(self) -> str | None:
-        if match := (_page_pattern_match(self.name) or _cover_pattern_match(self.name)):
+        if match := (_page_pattern_match(self.filename) or _cover_pattern_match(self.filename)):
             return match['piece']
     
+    @computed_field
     @property
     def parish_number(self) -> str | None:
-        if match := (_page_pattern_match(self.name) or _cover_pattern_match(self.name)):
+        if match := (_page_pattern_match(self.filename) or _cover_pattern_match(self.filename)):
             return match['parish_number']
 
 
