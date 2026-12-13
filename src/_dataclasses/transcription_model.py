@@ -140,9 +140,6 @@ class Transcription(BaseModel):
         return self
     
     def __post_init__(self):
-        """
-        abbreviated attributes
-        """
         self.trid = TranscriptionID(self.ID)
         self.warnings: dict | None = None
         self.county_code, self.county_name = self.county.split(maxsplit=1)
