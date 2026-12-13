@@ -97,9 +97,8 @@ class Transcription(BaseModel):
     e.g., "Mr D. Smith", "D. Smith", "Dennis Smith Esq" entered as names for same person
     These fields will be merged later to create a single name/address so are declared as either lists of strings or single strings
     """
-
-    filename_1: str
-    filename_2: str
+    image1: Image = Field(alias='filename_1')
+    image2: Image | None = Field(alias='filename_2')
     document_type: FormType
     county: str
     parish: str
@@ -156,7 +155,7 @@ class Transcription(BaseModel):
         self.piece = get_piece_value(self.county_code, self.parish_number)
 
         if not (self.is_form or self.is_cover_page):
-            raise TranscriptionDataError(f"{self.file1.name} and {self.file2.name if self.file2 else 'No file 2'} have valid file patterns but no farm data provided.")
+            raise TranscriptionDataError(f"{self.image1.filename} and {self.image2.filename if self.image2 else 'No file 2'} have valid file patterns but no farm data provided.")
 
     def to_dict(self) -> dict:
         return {
