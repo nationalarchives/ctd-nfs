@@ -132,6 +132,12 @@ class Transcription(BaseModel):
         if self.ID != "_null_" and not _transcription_id_pattern_match(self.ID):
             raise TranscriptionDataError(f"{self.ID} does not match expected ID pattern <county_code><zero-padded 6-digit number> e.g., 'RD012345'")
         return self            
+
+    @model_validator(mode="after")
+    def check_row_has_transcription_data(self) -> Self:
+        if not (self.is_form or self.is_cover_page):
+            raise TranscriptionDataError(f"{self.image1.filename} and {self.image2.filename if self.image2 else 'No file 2'} have valid file patterns but no farm data provided.")
+        return self
     
     def __post_init__(self):
         """
@@ -142,7 +148,3 @@ class Transcription(BaseModel):
         self.county_code, *_ = self.county.split()
         self.parish_number, *_ = self.parish.split()
         self.piece = get_piece_value(self.county_code, self.parish_number)
-
-        if not (self.is_form or self.is_cover_page):
-            raise TranscriptionDataError(f"{self.image1.filename} and {self.image2.filename if self.image2 else 'No file 2'} have valid file patterns but no farm data provided.")
-
