@@ -70,15 +70,6 @@ class Image(BaseModel):
             return match['parish_number']
 
 
-# @dataclass(frozen=True)
-# class FormType(ValueObject):
-#     name: str
-# 
-#     def __post_init__(self):
-#         if self.name not in DATA.FORM_TYPES:
-#             raise TranscriptionDataError(f"Form type '{self.name}' is not a recognised form.")
-
-
 @dataclass(frozen=True)
 class TranscriptionID(ValueObject):
     value: str
