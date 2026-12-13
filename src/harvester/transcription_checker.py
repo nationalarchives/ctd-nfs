@@ -32,7 +32,7 @@ class TranscriptionChecker:
             }
 
     def _check_for_cover_with_farm_details(self) -> None:
-        if (self.transcription.image1.is_cover) and (self.transcription.document_type == "Cover") and self.self.transcription.has_data:
+        if (self.transcription.image1.is_cover) and (self.transcription.document_type == "Cover") and self.transcription.has_data:
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}Form type is 'Cover' but row contains farm details.")
             self.warnings['Type Warnings'].append(f"{self.row_prefix}[see Filename Warnings]")
 
