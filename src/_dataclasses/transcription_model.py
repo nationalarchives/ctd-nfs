@@ -149,34 +149,3 @@ class Transcription(BaseModel):
         if not (self.is_form or self.is_cover_page):
             raise TranscriptionDataError(f"{self.image1.filename} and {self.image2.filename if self.image2 else 'No file 2'} have valid file patterns but no farm data provided.")
 
-    def to_dict(self) -> dict:
-        return {
-            'ID': self.trid.value,
-            'filename_1': self.file1.name,
-            'filename_2': self.file2.name,
-            'document_type': self.document_type,
-            'county': self.county,
-            'parish': self.parish,
-            'primary_farm_number': self.primary_farm_number,
-            'additional_farms': self.additional_farms,
-            'farm_name': self.farm_name,
-            'addressee_title': self.addressee_title,
-            'addressee_individual_name': self.addressee_individual_name,
-            'addressee_group_names': self.addressee_group_names,
-            'address': self.address,
-            'owner_title': self.owner_title,
-            'owner_individual_name': self.owner_individual_name,
-            'owner_group_names': self.owner_group_names,
-            'owner_address': self.owner_address,
-            'farmer_title': self.farmer_title,
-            'farmer_individual_name': self.farmer_individual_name,
-            'farmer_group_names': self.farmer_group_names,
-            'farmer_address': self.farmer_address,
-            'acreage': self.acreage,
-            'OS_map_sheet': self.OS_map_sheet,
-            'field_info_date': self.field_info_date,
-            'primary_record_date': self.primary_record_date,
-            'notes': self.notes,
-            'warnings': self.warnings,
-        }
-
