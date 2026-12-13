@@ -127,7 +127,7 @@ class Transcription(BaseModel):
     @computed_field
     @property
     def is_cover_page(self) -> bool:
-        return self.file1.is_cover and self.document_type == "Cover" and not self.has_data
+        return self.image1.is_cover and self.document_type == "Cover" and not self.has_data
  
     @computed_field
     @property
