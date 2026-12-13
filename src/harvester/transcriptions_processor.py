@@ -3,7 +3,7 @@ from collections import Counter
 from datetime import UTC, datetime
 
 from src._dataclasses.farm_combine import ImageFile, ImageSet
-from src._dataclasses.transcription_model import Filename, Transcription
+from src._dataclasses.transcription_model import Transcription
 from src._tools.constants import DATA, REGEX
 
 
