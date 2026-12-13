@@ -99,13 +99,12 @@ class TranscriptionChecker:
         Returns:
             warnings (dict):
         """
-        
-        filenames = f"{self.transcription.image1.filename} and {self.transcription.image2.filename}"
-        if self.transcription.image1.piece != self.transcription.image2.piece:
+        filenames = f"{self.transcription.image1.filename} and {self.transcription.image2.filename}"  # ty: ignore[missing-union-attribute]
+        if self.transcription.image1.piece != self.transcription.image2.piece:  # ty: ignore[missing-union-attribute]
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}{filenames} have different pieces.")
 
         parish_number = self.transcription.parish.split()[0]
-        if self.transcription.image1.parish_number != self.transcription.image2.parish_number:
+        if self.transcription.image1.parish_number != self.transcription.image2.parish_number:  # ty: ignore[missing-union-attribute]
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}{filenames} have different parish numbers.")
         elif self.transcription.image1.parish_number != parish_number:
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}{filenames} have a different parish number from parish name '{self.transcription.parish}'.")
@@ -197,7 +196,7 @@ class TranscriptionChecker:
                     continue
 
     def _check_for_other_row_data_issues(self) -> None:
-        if self.transcription.image1.filename and self.transcription.image2.filename:
+        if self.transcription.image2:
             self._check_values_between_filenames()
 
         for key in ['field_info_date', 'primary_record_date']:
