@@ -117,16 +117,19 @@ class Transcription(BaseModel):
 
     all_ids: typing.ClassVar = set() 
 
+    @computed_field
     @property
     def has_data(self) -> bool:
         return any(getattr(self, field_name) != "_null_"
             for field_name in self
             if field_name in DATA.FARM_DATA_FIELDS)
     
+    @computed_field
     @property
     def is_cover_page(self) -> bool:
         return self.file1.is_cover and self.document_type == "Cover" and not self.has_data
  
+    @computed_field
     @property
     def is_form(self) -> bool:
         standard_form: bool = self.document_type not in ["Other", "Cover"] and self.has_data
