@@ -116,10 +116,10 @@ def transform_row_to_transcription(farm_data_row: dict, row_number: int) -> Tran
     """    
     try:
         transcription = Transcription(**farm_data_row)
-        if transcription.tr_id != "_null_" and transcription.trid.value in Transcription.all_ids:
-            raise TranscriptionDataError(f"ID {transcription.trid.value} is duplicated - each row must have a unique ID value")
+        if transcription.tr_id != "_null_" and transcription.tr_id in Transcription.all_ids:
+            raise TranscriptionDataError(f"ID {transcription.tr_id} is duplicated - each row must have a unique ID value")
         else:
-            Transcription.all_ids.add(transcription.trid.value)
+            Transcription.all_ids.add(transcription.tr_id)
 
         if transcription.is_cover_page:
             msg = f"Row {row_number} is a cover so will not be processed."
