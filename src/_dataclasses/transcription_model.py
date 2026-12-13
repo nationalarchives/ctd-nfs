@@ -1,7 +1,6 @@
 import re
 import typing
 import uuid
-from dataclasses import dataclass
 from typing import Self
 
 from pydantic import BaseModel, Field, computed_field, model_validator
@@ -9,7 +8,6 @@ from pydantic import BaseModel, Field, computed_field, model_validator
 from src._tools.constants import DATA, REGEX
 from src._tools.helpers import (
     TranscriptionDataError,
-    ValueObject,
     create_uuid_str,
     get_piece_value,
 )
