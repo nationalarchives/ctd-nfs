@@ -95,7 +95,7 @@ def collate_transcription_by_farm(candidate_farm: HarvestedFarm, transcription: 
 def update_farm_with_amended_transcription(existing_farm: HarvestedFarm, transcription: Transcription, farms_store: dict, row_number: int) -> HarvestedFarm:
     form_type = transcription.document_type.name
     for index, item in enumerate(existing_farm.source_data[form_type]):
-        if transcription.ID == item.ID:
+        if transcription.tr_id == item.tr_id:
             existing_farm.source_data[form_type][index] = transcription
             break
     else:
@@ -117,7 +117,7 @@ def transform_row_to_transcription(farm_data_row: dict, row_number: int) -> Tran
     """    
     try:
         transcription = Transcription(**farm_data_row)
-        if transcription.ID != "_null_" and transcription.trid.value in Transcription.all_ids:
+        if transcription.tr_id != "_null_" and transcription.trid.value in Transcription.all_ids:
             raise TranscriptionDataError(f"ID {transcription.trid.value} is duplicated - each row must have a unique ID value")
         else:
             Transcription.all_ids.add(transcription.trid.value)

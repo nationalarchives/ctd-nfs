@@ -102,7 +102,7 @@ class Transcription(BaseModel):
     field_info_date: str
     primary_record_date: str
     notes: str
-    ID: str
+    tr_id: str= Field(alias='ID')
 
     all_ids: typing.ClassVar = set() 
 
@@ -127,8 +127,8 @@ class Transcription(BaseModel):
 
     @model_validator(mode="after")
     def check_transcription_id(self) -> Self:
-        if self.ID != "_null_" and not _transcription_id_pattern_match(self.ID):
-            raise TranscriptionDataError(f"{self.ID} does not match expected ID pattern <county_code><zero-padded 6-digit number> e.g., 'RD012345'")
+        if self.tr_id != "_null_" and not _transcription_id_pattern_match(self.tr_id):
+            raise TranscriptionDataError(f"{self.tr_id} does not match expected ID pattern <county_code><zero-padded 6-digit number> e.g., 'RD012345'")
         return self            
 
     @model_validator(mode="after")
@@ -138,7 +138,7 @@ class Transcription(BaseModel):
         return self
     
     def __post_init__(self):
-        self.trid = TranscriptionID(self.ID)
+        self.trid = TranscriptionID(self.tr_id)
         self.warnings: dict | None = None
         self.county_code, self.county_name = self.county.split(maxsplit=1)
         self.parish_number, self.parish_name = self.parish.split(maxsplit=1)
