@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field, computed_field, model_validator
 from src._tools.constants import DATA, REGEX
 from src._tools.helpers import (
     TranscriptionDataError,
-    create_uuid_str,
     get_piece_value,
 )
 
@@ -26,7 +25,7 @@ def _transcription_id_pattern_match(ID: str) -> re.Match[str] | None:
 
 class Image(BaseModel):
     filename: str 
-    id_: uuid.UUID = Field(default_factory=create_uuid_str) 
+    id_: uuid.UUID = Field(default_factory=uuid.uuid4) 
 
     @model_validator(mode="after")
     def check_filename_pattern(self) -> Self:
