@@ -3,15 +3,17 @@ from dataclasses import InitVar, dataclass, field
 from functools import cached_property
 from typing import Literal
 
+from pydantic import BaseModel, computed_field
+
 from src._dataclasses.transcription_model import Image, ImageSet, Transcription
 from src._tools.helpers import create_uuid_str, get_piece_value
 
 
-@dataclass
-class PostalDetails:
+class PostalDetails(BaseModel):
     name: str = ""
     address: str = ""
-    
+
+    @computed_field
     @property
     def full_address(self) -> str:
         has_address = self.address != "[not specified]"
@@ -27,27 +29,22 @@ class PostalDetails:
             return self.address
         
         return "[not specified]"
-    
-    def to_dict(self) -> dict:
-        return {
-            'name': self.name,
-            'address': self.address,
-            'full_address': self.full_address,
-        }
 
 
-@dataclass
-class Respondent:
+class Respondent(BaseModel):
     details: list[PostalDetails]
 
+    @computed_field
     @property
     def names(self) -> list[str]:
         return [detail.name for detail in self.details]
 
+    @computed_field
     @property
     def addresses(self) -> list[str]:
         return [detail.address for detail in self.details]
 
+    @computed_field
     @property
     def names_and_addresses(self) -> list[str]:
         final = [
@@ -56,12 +53,6 @@ class Respondent:
             if detail.full_address != "[not specified]"
             ]
         return final if final else ["[not specified]",]
-    
-    def to_dict(self) -> dict:
-        return {
-            'details': [detail.to_dict() for detail in self.details],
-            'names_and_addresses': self.names_and_addresses,
-        }
 
 
 def initialise_forms_mapping() -> dict:
