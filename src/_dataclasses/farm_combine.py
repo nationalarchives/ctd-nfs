@@ -3,33 +3,8 @@ from dataclasses import InitVar, dataclass, field
 from functools import cached_property
 from typing import Literal
 
-from src._dataclasses.transcription_model import Filename, Transcription
+from src._dataclasses.transcription_model import Image, ImageSet, Transcription
 from src._tools.helpers import create_uuid_str, get_piece_value
-
-
-@dataclass
-class ImageFile:
-    filename: InitVar[Filename]
-    _id: uuid.UUID = field(default_factory=create_uuid_str) 
-    
-    def __post_init__(self, filename):
-        self.name = filename.name
-        self.image_number = filename.image_number
-
-    @property
-    def id(self) -> str:
-        return self._id
-
-    @id.setter
-    def id(self, value: uuid.UUID):
-        self._id = value
-
-    def to_dict(self) -> dict:
-        return {
-            'id': self.id,
-            'name': self.name,
-            'image_number': self.image_number,
-        }
 
 
 @dataclass
