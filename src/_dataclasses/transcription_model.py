@@ -66,6 +66,8 @@ class Image(BaseModel):
         if match := (_page_pattern_match(self.filename) or _cover_pattern_match(self.filename)):
             return match['parish_number']
 
+type ImageSet = list[Image]
+
 
 type FormType = Literal["C 47/SSY", "C 49/SSY", "C51/SSY", "SF", "SF C69/SSY", "B496/EI", "Other", "Cover"]
 

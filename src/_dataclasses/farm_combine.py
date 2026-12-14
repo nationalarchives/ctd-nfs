@@ -31,8 +31,6 @@ class ImageFile:
             'image_number': self.image_number,
         }
 
-type ImageSet = list[ImageFile]
-
 
 @dataclass
 class PostalDetails:
