@@ -74,8 +74,7 @@ def initialise_forms_mapping() -> dict:
     }
 
 
-@dataclass
-class HarvestedFarm:
+class HarvestedFarm(BaseModel):
     county: str
     parish: str
     primary_farm_number: str
@@ -90,8 +89,8 @@ class HarvestedFarm:
     field_info_date: list[str] = field(init=False)
     primary_record_date: list[str] = field(init=False)
 
-    _id: uuid.UUID = field(default_factory=create_uuid_str)
-    _replica_id: uuid.UUID = field(default_factory=create_uuid_str)
+    id_: uuid.UUID = field(default_factory=uuid.uuid4)
+    replica_id_: uuid.UUID = field(default_factory=create_uuid_str)
     forms: dict[str, list[ImageSet]] = field(default_factory=initialise_forms_mapping)
     warnings: dict[str, list[str]] | None = None   
     source_data: dict[str, list[Transcription]] = field(default_factory=initialise_forms_mapping)
@@ -100,22 +99,25 @@ class HarvestedFarm:
         self._county_code, *_ = self.county.split()
         self._parish_number, *_ = self.parish.split()
 
+    @computed_field
     @property
-    def id(self) -> str:
-       return self._id
+    def id(self) -> uuid.UUID:
+       return self.id_
     
     @id.setter
-    def id(self, value: uuid.UUID):
-        self._id = value
+    def id(self, value: uuid.UUID) -> None:
+        self.id_ = value
 
+    @computed_field
     @property
-    def replica_id(self) -> str:
-       return self._replica_id
+    def replica_id(self) -> uuid.UUID:
+       return self.replica_id_
     
     @replica_id.setter
-    def replica_id(self, value: uuid.UUID):
-        self._replica_id = value
+    def replica_id(self, value: uuid.UUID) -> None:
+        self.replica_id_ = value
 
+    @computed_field
     @cached_property
     def catalogue_reference(self) -> str:
         """
@@ -131,35 +133,17 @@ class HarvestedFarm:
         
         return f"MAF 32/{piece_value}/{self._parish_number}/{self.primary_farm_number}"
 
+    @computed_field
     @cached_property
     def farm_reference(self) -> str:
         return f"{self._county_code}/{self._parish_number}/{self.primary_farm_number}"
-   
-    def convert_forms_to_dict(self) -> dict:
-        return {
-            form_type: [
-                image.to_dict() 
-                for image_file in list_of_imageFiles 
-                for image in image_file
-            ]
-            for form_type, list_of_imageFiles in self.forms.items()
-            if list_of_imageFiles
-        }
-
-    def convert_source_data_to_dict(self) -> dict:
-        return {
-            form_type: [
-                transcription.to_dict() 
-                for transcription in list_of_transcriptions
-            ]
-            for form_type, list_of_transcriptions in self.source_data.items()
-            if list_of_transcriptions
-        }
 
 
-@dataclass
-class FarmOutput:
+type TargetFormat = Literal["HarvesterOUT", "Discovery"]
+
+class FarmOutput(BaseModel):
     farm: HarvestedFarm
+    target: TargetFormat = "HarvesterOUT"
 
     def _rename_attributes_to_shorten_object_path(self):
         self.catalogue_reference = self.farm.catalogue_reference
@@ -203,9 +187,6 @@ class FarmOutput:
         self.all_primary_record_dates = self._join(self.farm.primary_record_date)
 
 
-type TargetFormat = Literal["HarvesterOUT", "Discovery"]
-
-@dataclass
 class FarmForReview(FarmOutput):
     target: TargetFormat = "HarvesterOUT"
 
@@ -264,7 +245,6 @@ class FarmForReview(FarmOutput):
         ]
 
 
-@dataclass
 class FarmForDiscovery(FarmOutput):
     target: TargetFormat = "Discovery"
 
