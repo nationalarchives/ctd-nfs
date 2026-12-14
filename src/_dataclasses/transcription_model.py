@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, computed_field, model_validator
 from src._tools.constants import DATA, REGEX
 from src._tools.helpers import (
     TranscriptionDataError,
+    confirm_county_corresponds_to_parish,
     get_piece_value,
 )
 
@@ -134,9 +135,16 @@ class Transcription(BaseModel):
         if not (self.is_form or self.is_cover_page):
             raise TranscriptionDataError(f"{self.image1.filename} and {self.image2.filename if self.image2 else 'No file 2'} have valid file patterns but no farm data provided.")
         return self
+
+    @model_validator(mode="after")
+    def confirm_county_corresponds_to_parish(self) -> Self:
+        if not confirm_county_corresponds_to_parish(self.county, self.parish):
+            raise TranscriptionDataError(f"{self.county} does not correspond to {self.parish}")
+        return self
     
     def __post_init__(self):
         self.warnings: dict | None = None
         self.county_code, self.county_name = self.county.split(maxsplit=1)
         self.parish_number, self.parish_name = self.parish.split(maxsplit=1)
         self.piece = get_piece_value(self.county_code, self.parish_number)
+
