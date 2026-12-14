@@ -1,7 +1,6 @@
 import re
-import typing
 import uuid
-from typing import Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import BaseModel, Field, computed_field, model_validator
 
@@ -68,7 +67,7 @@ class Image(BaseModel):
             return match['parish_number']
 
 
-type FormType = typing.Literal["C 47/SSY", "C 49/SSY", "C51/SSY", "SF", "SF C69/SSY", "B496/EI", "Other", "Cover"]
+type FormType = Literal["C 47/SSY", "C 49/SSY", "C51/SSY", "SF", "SF C69/SSY", "B496/EI", "Other", "Cover"]
 
 class Transcription(BaseModel):
     """
@@ -104,7 +103,7 @@ class Transcription(BaseModel):
     notes: str
     tr_id: str= Field(alias='ID')
 
-    all_ids: typing.ClassVar = set() 
+    all_ids: ClassVar = set() 
 
     @computed_field
     @property
