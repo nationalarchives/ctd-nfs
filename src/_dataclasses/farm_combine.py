@@ -26,8 +26,7 @@ class PostalDetails:
         if not has_name and has_address:
             return self.address
         
-        if not (has_name or has_address):
-            return "[not specified]"
+        return "[not specified]"
     
     def to_dict(self) -> dict:
         return {
