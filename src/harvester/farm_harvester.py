@@ -32,7 +32,7 @@ import sys
 from collections.abc import Generator, Iterator
 
 from src._dataclasses.farm_combine import HarvestedFarm
-from src._dataclasses.transcription_model import Transcription
+from src._dataclasses.transcription_model import Image, Transcription
 from src._tools.constants import CSVEXCEL
 from src._tools.helpers import TranscriptionDataError
 from src._tools.logging_setup import create_logger
@@ -116,7 +116,15 @@ def transform_row_to_transcription(row_data: dict, row_number: int) -> Transcrip
         _description_
     """    
     try:
-        transcription = Transcription(**farm_data_row)
+        transcription = Transcription(
+            image1=Image(filename=row_data['image1']),
+            image2=Image(filename=row_data['image2']),
+            **{
+                key: value 
+                for key, value in row_data.items() 
+                if key not in ['image1', 'image2']
+                }
+        )
         if transcription.tr_id != "_null_" and transcription.tr_id in Transcription.all_ids:
             raise TranscriptionDataError(f"ID {transcription.tr_id} is duplicated - each row must have a unique ID value")
         else:
