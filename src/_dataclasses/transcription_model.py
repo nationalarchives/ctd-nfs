@@ -2,7 +2,7 @@ import re
 import uuid
 from typing import ClassVar, Literal, Self
 
-from pydantic import BaseModel, Field, computed_field, model_validator
+from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
 
 from src._tools.constants import DATA, REGEX
 from src._tools.helpers import (
@@ -28,11 +28,12 @@ class Image(BaseModel):
     filename: str 
     id_: uuid.UUID = Field(default_factory=uuid.uuid4) 
 
-    @model_validator(mode="after")
-    def check_filename_pattern(self) -> Self:
-        if not (_page_pattern_match(self.filename) or _cover_pattern_match(self.filename)):
-            raise TranscriptionDataError(f"{self.filename} does not match expected pattern for form images or cover.")
-        return self
+    @field_validator('filename')
+    @classmethod
+    def check_filename_pattern(cls, filename) -> str:
+        if not (_page_pattern_match(filename) or _cover_pattern_match(filename)):
+            raise TranscriptionDataError(f"{filename} does not match expected pattern for form images or cover.")
+        return filename
 
     @computed_field
     @property
