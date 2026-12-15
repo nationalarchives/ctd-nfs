@@ -79,8 +79,8 @@ class Transcription(BaseModel):
     e.g., "Mr D. Smith", "D. Smith", "Dennis Smith Esq" entered as names for same person
     These fields will be merged later to create a single name/address so are declared as either lists of strings or single strings
     """
-    image1: Image = Field(alias='filename_1')
-    image2: Image | None = Field(alias='filename_2')
+    image1: Image
+    image2: Image | None
     document_type: FormType
     county: str
     parish: str
