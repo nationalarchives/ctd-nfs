@@ -119,7 +119,7 @@ class TranscriptionChecker:
         """
 
     def _check_filename_values_against_catalogue_reference(self) -> None:
-        if self.transcription.image1.piece != self.transcription.piece:
+        if self.transcription.image1.piece != self.transcription.piece_number:
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}{self.transcription.image1.filename} piece value does not match the catalogue reference.")
 
         if self.transcription.image1.parish_number != self.transcription.parish_number:
