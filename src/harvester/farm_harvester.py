@@ -105,7 +105,7 @@ def update_farm_with_amended_transcription(existing_farm: HarvestedFarm, transcr
     return existing_farm
 
 
-def transform_row_to_transcription(farm_data_row: dict, row_number: int) -> Transcription | None:
+def transform_row_to_transcription(row_data: dict, row_number: int) -> Transcription | None:
     """_summary_
 
     Arguments:
