@@ -149,5 +149,5 @@ class Transcription(BaseModel):
         self.warnings: dict | None = None
         self.county_code, self.county_name = self.county.split(maxsplit=1)
         self.parish_number, self.parish_name = self.parish.split(maxsplit=1)
-        self.piece = get_piece_value(self.county_code, self.parish_number)
+        self.piece_number = get_piece_value(self.county_code, self.parish_number)
 
