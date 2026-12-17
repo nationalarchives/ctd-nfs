@@ -4,7 +4,7 @@ from src._dataclasses.farm_combine import HarvestedFarm, PostalDetails, Responde
 from src.harvester.details_resolver import resolve_postal_details
 
 
-def collate_attributes(values: list[str]) -> str:
+def collate_attributes(values: list[str]) -> list[str]:
     output = []
     for item in values:
         if item not in output and item not in ["_null_", "_not transcribed_"]:
