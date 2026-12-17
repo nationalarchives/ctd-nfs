@@ -191,9 +191,21 @@ class FarmForReview(FarmOutput):
     target: TargetFormat = "HarvesterOUT"
 
     def _collate_values_for_review_file(self) -> None:
-        self.all_reference_warnings = self._join(self.farm.warnings.get('Reference Warnings', ""))
-        self.all_filename_warnings = self._join(self.farm.warnings.get('Filename Warnings', ""))
-        self.all_type_warnings = self._join(self.farm.warnings.get('Type Warnings', ""))
+        self.all_reference_warnings = self._join(
+            self.farm.warnings.get('Reference Warnings', [""]) 
+            if self.farm.warnings 
+            else [""]
+            )
+        self.all_filename_warnings = self._join(
+            self.farm.warnings.get('Filename Warnings', [""]) 
+            if self.farm.warnings 
+            else [""]
+            )
+        self.all_type_warnings = self._join(
+            self.farm.warnings.get('Type Warnings', [""]) 
+            if self.farm.warnings 
+            else [""]
+            )
         self.all_addressee_names = self._join(self.farm.addressee.names)
         self.all_addressee_addresses = self._join(self.farm.addressee.addresses)
         self.all_farmer_names = self._join(self.farm.farmer.names)
