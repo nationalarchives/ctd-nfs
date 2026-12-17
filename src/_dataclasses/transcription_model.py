@@ -57,7 +57,7 @@ class Image(BaseModel):
     
     @computed_field
     @property
-    def piece(self) -> str | None:
+    def piece_number(self) -> str | None:
         if match := (_page_pattern_match(self.filename) or _cover_pattern_match(self.filename)):
             return match['piece']
     

@@ -100,7 +100,7 @@ class TranscriptionChecker:
             warnings (dict):
         """
         filenames = f"{self.transcription.image1.filename} and {self.transcription.image2.filename}"  # ty: ignore[missing-union-attribute]
-        if self.transcription.image1.piece != self.transcription.image2.piece:  # ty: ignore[missing-union-attribute]
+        if self.transcription.image1.piece_number != self.transcription.image2.piece_number:  # ty: ignore[missing-union-attribute]
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}{filenames} have different pieces.")
 
         parish_number = self.transcription.parish.split()[0]
@@ -119,7 +119,7 @@ class TranscriptionChecker:
         """
 
     def _check_filename_values_against_catalogue_reference(self) -> None:
-        if self.transcription.image1.piece != self.transcription.piece_number:
+        if self.transcription.image1.piece_number != self.transcription.piece_number:
             self.warnings['Filename Warnings'].append(f"{self.row_prefix}{self.transcription.image1.filename} piece value does not match the catalogue reference.")
 
         if self.transcription.image1.parish_number != self.transcription.parish_number:
