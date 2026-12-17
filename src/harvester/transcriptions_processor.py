@@ -123,7 +123,10 @@ class TranscriptionsProcessor:
     @staticmethod
     def _does_B496_have_3rd_image(image1: Image, image2: Image, last_image_set: ImageSet) -> bool:
         last_image = last_image_set[-1]
-        is_consecutive: bool = (file1.image_number == last_image.image_number + 1)
+        # NOTE
+        # last_image will have a number attribute not equal to None - 
+        # number attribute only equals None if image is a cover, in which case the transcription would not be processed
+        is_consecutive: bool = (image1.number == last_image.number + 1)  # ty: ignore[unsupported-operator]
 
         return (not image2 and is_consecutive)
 
