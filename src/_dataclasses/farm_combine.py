@@ -169,8 +169,8 @@ class FarmOutput(BaseModel):
                 for index in range(len(image_sets)):
                     forms_in_output_format.append(f"{form_type} ({index + 1})")
             for images in image_sets:
-                files_in_output_format.append(", ".join([_img.name for _img in images]))
-                ids_in_output_format.append(", ".join([_img.id for _img in images]))
+                files_in_output_format.append(", ".join([_img.filename for _img in images]))
+                ids_in_output_format.append(", ".join([str(_img.id) for _img in images]))
 
         self.all_forms = self._join(forms_in_output_format)
         self.replica_file_names = self._join(files_in_output_format)
