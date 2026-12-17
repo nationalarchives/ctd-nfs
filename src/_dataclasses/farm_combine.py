@@ -236,17 +236,17 @@ class FarmForReview(FarmOutput):
             self.all_farm_names,
             # ========================
             self.all_addressee_names,
-            self.farm.warnings.get('Addressee name warnings', ""),
+            self.farm.warnings.get('Addressee name warnings', "") if self.farm.warnings else "",
             self.all_addressee_addresses,
             self.all_addressees,
             # ========================
             self.all_farmer_names,
-            self.farm.warnings.get('Farmer name warnings', ""),
+            self.farm.warnings.get('Farmer name warnings', "") if self.farm.warnings else "",
             self.all_farmer_addresses,
             self.all_farmers,
             # ========================
             self.all_landowner_names,
-            self.farm.warnings.get('Landowner name warnings', ""),
+            self.farm.warnings.get('Landowner name warnings', "") if self.farm.warnings else "",
             self.all_landowner_addresses,
             self.all_landowners,
             # ========================
