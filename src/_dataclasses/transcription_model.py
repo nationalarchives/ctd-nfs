@@ -51,9 +51,9 @@ class Image(BaseModel):
     
     @computed_field
     @property
-    def number(self) -> str | None:
+    def number(self) -> int | None:
         if match := _page_pattern_match(self.filename):
-            return match['image_number']
+            return int(match['image_number'])
     
     @computed_field
     @property
