@@ -162,7 +162,11 @@ def transform_row_data_to_farms(csv_data: Iterator[dict], cached_farms: dict, bu
         if not (transcription := transform_row_to_transcription(farm_data_row, row_number)):
             continue
 
-        candidate_farm = HarvestedFarm(transcription.county, transcription.parish, transcription.primary_farm_number)
+        candidate_farm = HarvestedFarm(
+            county=transcription.county, 
+            parish=transcription.parish, 
+            primary_farm_number=transcription.primary_farm_number
+            )
         if candidate_farm.catalogue_reference in cached_farms:
             existing_farm = cached_farms[candidate_farm.catalogue_reference]
 

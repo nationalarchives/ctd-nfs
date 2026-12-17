@@ -76,9 +76,9 @@ def set_postal_details(values: list[dict]) -> list[PostalDetails]:
 
 
 def create_respondents(farm: HarvestedFarm, details: dict) -> HarvestedFarm:
-    farm.addressee = Respondent(set_postal_details(details['addressee']))
-    farm.farmer = Respondent(set_postal_details(details['farmer']))
-    farm.landowner = Respondent(set_postal_details(details['landowner']))
+    farm.addressee = Respondent(details=set_postal_details(details['addressee']))
+    farm.farmer = Respondent(details=set_postal_details(details['farmer']))
+    farm.landowner = Respondent(details=set_postal_details(details['landowner']))
 
     return farm
 

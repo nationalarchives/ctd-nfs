@@ -37,7 +37,7 @@ def create_html_preview_context(harvested_farms: Generator[HarvestedFarm], count
     """
 
     farms_for_preview = [
-        FarmForReview(harvested_farm)
+        FarmForReview(farm=harvested_farm)
         for harvested_farm in harvested_farms
     ]
 
@@ -96,7 +96,7 @@ def create_proof_file(harvested_farms: Generator[HarvestedFarm], county: str, in
 
     farms_in_proof_format = []
     for harvested_farm in harvested_farms:
-        farm_for_output = FarmForReview(harvested_farm)
+        farm_for_output = FarmForReview(farm=harvested_farm)
         farms_in_proof_format.append(farm_for_output.output_for_review_file())
 
     excel_data = [{
