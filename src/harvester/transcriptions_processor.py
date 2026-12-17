@@ -2,7 +2,7 @@ import re
 from collections import Counter
 from datetime import UTC, datetime
 
-from src._dataclasses.farm_combine import ImageFile, ImageSet
+from src._dataclasses.farm_combine import Image, ImageSet
 from src._dataclasses.transcription_model import Transcription
 from src._tools.constants import DATA, REGEX
 
@@ -121,11 +121,11 @@ class TranscriptionsProcessor:
         }
 
     @staticmethod
-    def _does_B496_have_3rd_image(file1: Filename, file2: Filename, last_image_set: ImageSet) -> bool:
+    def _does_B496_have_3rd_image(image1: Image, image2: Image, last_image_set: ImageSet) -> bool:
         last_image = last_image_set[-1]
         is_consecutive: bool = (file1.image_number == last_image.image_number + 1)
 
-        return (not file2 and is_consecutive)
+        return (not image2 and is_consecutive)
 
     def _collate_forms(self) -> dict:
         collated_forms = {}
@@ -145,9 +145,9 @@ class TranscriptionsProcessor:
             """
            
             image_set = [
-                ImageFile(file)
-                for file in [transcription.image1, transcription.image2]
-                if file
+                image_item
+                for image_item in [transcription.image1, transcription.image2]
+                if image_item
             ]
             collated_forms[current_form_name].append(image_set)
 
